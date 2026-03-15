@@ -47,6 +47,7 @@ Progress: [██████████] 100%
 | Phase 04-nl-generation-cli P02 | 3 | 1 task | 3 files |
 | Phase 04-nl-generation-cli P03 | 15 | 2 tasks | 2 files |
 | Phase 05-hotreload-viz-examples P02 | 1 | 2 tasks | 2 files |
+| Phase 05-hotreload-viz-examples P01 | 1 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -116,6 +117,9 @@ Recent decisions affecting current work:
 - [04-03]: WindowsSelectorEventLoopPolicy set at file top (after imports), not inside functions — ensures all asyncio.run() calls see correct policy
 - [04-03]: run command exits with code 1 when failed > 0 — enables CI/CD pipeline integration
 - [Phase 05-hotreload-viz-examples]: generate_mermaid uses internal safe_id() helper; label displays original step ID for readability; failed > skipped > succeeded > pending priority matches fail-fast semantics
+- [Phase 05-hotreload-viz-examples]: HotReloadConfig._reload() raises ValueError internally; reload() public catches+logs, returns False — separation of internal strictness vs external resilience
+- [Phase 05-hotreload-viz-examples]: watchdog asyncio bridge: loop.call_soon_threadsafe(queue.put_nowait, signal) — only thread-safe way to push from watchdog thread into asyncio event loop
+- [Phase 05-hotreload-viz-examples]: FileWatcher.stop() uses try/finally for observer.join(timeout=5.0) — prevents OSError on process exit from unclean thread termination
 
 ### Pending Todos
 

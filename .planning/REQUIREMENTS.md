@@ -59,8 +59,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Hot Reload
 
-- [ ] **HOT-01**: watchdog 监听 workflow.yaml 变更，自动重新加载配置
-- [ ] **HOT-02**: 热加载不中断正在运行的工作流，下次执行使用新配置
+- [x] **HOT-01**: watchdog 监听 workflow.yaml 变更，自动重新加载配置
+- [x] **HOT-02**: 热加载不中断正在运行的工作流，下次执行使用新配置
 
 ### Security
 
@@ -133,8 +133,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CLI-02 | Phase 4 | Complete |
 | CLI-03 | Phase 4 | Complete |
 | CLI-04 | Phase 5 | Pending |
-| HOT-01 | Phase 5 | Pending |
-| HOT-02 | Phase 5 | Pending |
+| HOT-01 | Phase 5 | Complete |
+| HOT-02 | Phase 5 | Complete |
 | SEC-01 | Phase 2 | Complete |
 | SEC-02 | Phase 2 | Complete |
 | SEC-03 | Phase 2 | Complete |
