@@ -132,5 +132,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. 内置 Agent + 条件分支 | 5/5 | Complete    | 2026-03-15 |
 | 3. 心跳 + 记忆 + 自反思 | 3/3 | Complete   | 2026-03-15 |
 | 4. 自然语言生成 + CLI | 3/3 | Complete   | 2026-03-15 |
-| 5. 热加载 + 可视化 + 示例 | 0/4 | Not started | - |
+| 5. 热加载 + 可视化 + 示例 | 1/4 | In Progress|  |
 | 6. 集成测试 + 发布 | 0/2 | Not started | - |

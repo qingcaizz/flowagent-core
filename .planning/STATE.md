@@ -9,10 +9,10 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 
 ## Current Position
 
-Phase: 4 of 6 (nl-generation-cli) — COMPLETE
-Plan: 3 of 3 in current phase (completed: 01, 02, 03)
-Status: 04-03 complete — Typer CLI new/run/validate 三命令，人工端到端验证通过
-Last activity: 2026-03-15 — Completed 04-03 (CLI: flowagent new/run/validate commands with Rich output)
+Phase: 5 of 6 (hotreload-viz-examples) — IN PROGRESS
+Plan: 2 of 4 in current phase (completed: 01, 02)
+Status: 05-02 complete — Mermaid DAG 可视化 generate_mermaid，支持四状态节点着色
+Last activity: 2026-03-15 — Completed 05-02 (Mermaid DAG visualization: generate_mermaid with status coloring)
 
 Progress: [██████████] 100%
 
@@ -46,6 +46,7 @@ Progress: [██████████] 100%
 | Phase 04-nl-generation-cli P01 | 2 | 2 tasks | 3 files |
 | Phase 04-nl-generation-cli P02 | 3 | 1 task | 3 files |
 | Phase 04-nl-generation-cli P03 | 15 | 2 tasks | 2 files |
+| Phase 05-hotreload-viz-examples P02 | 1 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -114,6 +115,7 @@ Recent decisions affecting current work:
 - [04-03]: run command has no --input flag — DAGEngine manages inter-step data via SharedState; initial data handled by individual agents
 - [04-03]: WindowsSelectorEventLoopPolicy set at file top (after imports), not inside functions — ensures all asyncio.run() calls see correct policy
 - [04-03]: run command exits with code 1 when failed > 0 — enables CI/CD pipeline integration
+- [Phase 05-hotreload-viz-examples]: generate_mermaid uses internal safe_id() helper; label displays original step ID for readability; failed > skipped > succeeded > pending priority matches fail-fast semantics
 
 ### Pending Todos
 
@@ -127,5 +129,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 04-03-PLAN.md (CLI: flowagent new/run/validate commands)
-Resume file: .planning/phases/05-xxx/05-01-PLAN.md
+Stopped at: Completed 05-02-PLAN.md (Mermaid DAG visualization: generate_mermaid)
+Resume file: .planning/phases/05-hotreload-viz-examples/05-03-PLAN.md
