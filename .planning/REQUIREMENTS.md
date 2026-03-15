@@ -9,16 +9,16 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Core Engine
 
-- [ ] **CORE-01**: 用户可通过 workflow.yaml 定义完整的多 Agent 工作流（agents、nodes、edges、settings）
+- [x] **CORE-01**: 用户可通过 workflow.yaml 定义完整的多 Agent 工作流（agents、nodes、edges、settings）
 - [ ] **CORE-02**: 引擎按拓扑排序执行 DAG 节点，同层节点并行执行
 - [ ] **CORE-03**: 条件边支持安全表达式评估（AST 白名单，非 eval），跳过不满足条件的节点
 - [ ] **CORE-04**: SharedState 提供点号路径访问（state.step1.data），Agent 间通过 state 共享数据
-- [ ] **CORE-05**: Pydantic v2 Schema 验证 workflow.yaml，非法配置给出清晰错误信息
+- [x] **CORE-05**: Pydantic v2 Schema 验证 workflow.yaml，非法配置给出清晰错误信息
 - [ ] **CORE-06**: Agent 注册表支持装饰器注册和 importlib 动态加载
 
 ### Agents
 
-- [ ] **AGNT-01**: BaseAgent 抽象类定义统一的 run(ctx) → AgentResult 接口
+- [x] **AGNT-01**: BaseAgent 抽象类定义统一的 run(ctx) → AgentResult 接口
 - [ ] **AGNT-02**: LLMAgent 支持 OpenAI 兼容 API（含 Zhipu、DeepSeek 等国内模型，通过 base_url 覆盖）
 - [ ] **AGNT-03**: LLMAgent 支持 Jinja2 模板渲染 prompt，变量从 AgentContext 注入
 - [ ] **AGNT-04**: RuleAgent 支持 JSON 规则匹配引擎
@@ -104,13 +104,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CORE-01 | Phase 1 | Pending |
+| CORE-01 | Phase 1 | Complete |
 | CORE-02 | Phase 2 | Pending |
 | CORE-03 | Phase 2 | Pending |
 | CORE-04 | Phase 1 | Pending |
-| CORE-05 | Phase 1 | Pending |
+| CORE-05 | Phase 1 | Complete |
 | CORE-06 | Phase 1 | Pending |
-| AGNT-01 | Phase 1 | Pending |
+| AGNT-01 | Phase 1 | Complete |
 | AGNT-02 | Phase 2 | Pending |
 | AGNT-03 | Phase 2 | Pending |
 | AGNT-04 | Phase 2 | Pending |
