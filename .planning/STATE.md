@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-03-15)
 
 **Core value:** 自然语言描述场景 → LLM 自动生成可执行的完整工作流配置
-**Current focus:** Phase 2 进行中 — 内置 Agents + 条件评估
+**Current focus:** Phase 3 进行中 — Heartbeat、Memory 与 Reflection
 
 ## Current Position
 
-Phase: 2 of 6 (内置 Agents + 条件评估) — COMPLETE
-Plan: 5 of 5 in current phase (completed: 01,02,04,03,05 — all plans done)
-Status: 02-05 complete — Engine condition gate + SEC-01/02/03 end-to-end verified; Phase 2 complete
-Last activity: 2026-03-15 — Completed 02-05 (integration + SSTI tests, Phase 2 all 5 plans done)
+Phase: 3 of 6 (heartbeat-memory-reflection) — IN PROGRESS
+Plan: 2 of 4 in current phase (completed: 01, 02)
+Status: 03-02 complete — FileMemoryStore + CapabilitiesManager 验证通过
+Last activity: 2026-03-15 — Completed 03-02 (memory package: JSONL store + capabilities atomic write)
 
-Progress: [████████░░] 40%
+Progress: [████████░░] 50%
 
 ## Performance Metrics
 
@@ -40,6 +40,7 @@ Progress: [████████░░] 40%
 | Phase 02-builtin-agents-conditions P04 | 5 | 2 tasks | 3 files |
 | Phase 02-builtin-agents-conditions P03 | 5 | 2 tasks | 2 files |
 | Phase 02-builtin-agents-conditions P05 | 5 | 2 tasks | 3 files |
+| Phase 03-heartbeat-memory-reflection P02 | 2 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,10 @@ Recent decisions affecting current work:
 - [Phase 02-05]: condition=False returns (step_id, None, 0.0) — 匹配 dep-failed skip 模式，run() 统一处理
 - [Phase 02-05]: agents/__init__.py 保持 base-only — 避免 openai/jinja2 强制依赖
 - [Phase 02-05]: condition gate 在 semaphore acquire 前评估 — 条件 False 时不占用并发槽
+- [03-02]: asyncio.Lock 绑定到 FileMemoryStore 实例，防止同一工作流并发写入 JSONL 行交错
+- [03-02]: tempfile+os.replace 原子写入 capabilities.md — 进程中断不产生半写文件
+- [03-02]: newline='\n' 在 NamedTemporaryFile 强制 LF，规避 Windows CRLF 污染 Markdown
+- [03-02]: search() 统一大小写不敏感匹配，FileMemoryStore 按时间戳倒序返回结果
 
 ### Pending Todos
 
@@ -98,5 +103,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 02-05-PLAN.md (Engine integration + SSTI tests, Phase 2 DONE)
-Resume file: .planning/phases/03-yaml-hot-reload/ (Phase 3 next)
+Stopped at: Completed 03-02-PLAN.md (memory package: FileMemoryStore + CapabilitiesManager)
+Resume file: .planning/phases/03-heartbeat-memory-reflection/03-03-PLAN.md

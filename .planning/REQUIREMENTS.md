@@ -27,9 +27,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Memory
 
-- [ ] **MEM-01**: FileMemoryStore 提供长期记忆的读写和搜索能力
-- [ ] **MEM-02**: capabilities.md 管理器支持读取、更新和按关键词检索
-- [ ] **MEM-03**: 记忆系统按 workflow 实例隔离，不同运行互不干扰
+- [x] **MEM-01**: FileMemoryStore 提供长期记忆的读写和搜索能力
+- [x] **MEM-02**: capabilities.md 管理器支持读取、更新和按关键词检索
+- [x] **MEM-03**: 记忆系统按 workflow 实例隔离，不同运行互不干扰
 
 ### Heartbeat
 
@@ -116,9 +116,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AGNT-04 | Phase 2 | Complete |
 | AGNT-05 | Phase 2 | Complete |
 | AGNT-06 | Phase 3 | Pending |
-| MEM-01 | Phase 3 | Pending |
-| MEM-02 | Phase 3 | Pending |
-| MEM-03 | Phase 3 | Pending |
+| MEM-01 | Phase 3 | Complete |
+| MEM-02 | Phase 3 | Complete |
+| MEM-03 | Phase 3 | Complete |
 | BEAT-01 | Phase 3 | Pending |
 | BEAT-02 | Phase 3 | Pending |
 | BEAT-03 | Phase 3 | Pending |
