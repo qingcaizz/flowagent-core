@@ -122,6 +122,16 @@ completed: 2026-03-15
 - `flowagent` CLI 入口点可用，用户可通过 `pip install -e .` 安装后使用
 - Phase 5 可开始：扩展内置 agent 类型，或实现 echo/http 等基础 agent
 
+## Self-Check: PASSED
+
+| 检查项 | 结果 |
+|--------|------|
+| `.planning/phases/04-nl-generation-cli/04-03-SUMMARY.md` | FOUND |
+| `flowagent/cli/main.py` | FOUND |
+| `flowagent/cli/__init__.py` | FOUND |
+| commit `4101699` (Task 1) | FOUND |
+| commit `bb825ea` (docs) | FOUND |
+
 ---
 *Phase: 04-nl-generation-cli*
 *Completed: 2026-03-15*
