@@ -24,6 +24,9 @@ class StepSchema(BaseModel):
         agent       — registered agent type name
         depends_on  — list of step ids this step depends on (default: empty)
         prompt      — relative path to prompt template file (optional)
+        condition   — optional condition expression; if set, step is skipped when
+                      the expression evaluates to False (evaluation implemented in
+                      02-04 ConditionEvaluator; currently reserved)
         config      — inline step configuration dict (model, temperature, etc.)
     """
 
@@ -33,6 +36,7 @@ class StepSchema(BaseModel):
     agent: str
     depends_on: list[str] = Field(default_factory=list)
     prompt: str | None = None
+    condition: str | None = None
     config: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -40,10 +44,12 @@ class WorkflowSchema(BaseModel):
     """Schema for a complete workflow definition.
 
     Fields:
-        name            — human-readable workflow name
-        version         — workflow config version string (default: "1.0")
-        schema_version  — reserved for future schema migration (default: "1")
-        steps           — ordered list of workflow steps
+        name             — human-readable workflow name
+        version          — workflow config version string (default: "1.0")
+        schema_version   — reserved for future schema migration (default: "1")
+        max_concurrency  — global upper bound on concurrent step execution
+                           (default: 10, enforced via asyncio.Semaphore in DAGEngine)
+        steps            — ordered list of workflow steps
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -51,6 +57,7 @@ class WorkflowSchema(BaseModel):
     name: str
     version: str = "1.0"
     schema_version: str = "1"
+    max_concurrency: int = 10
     steps: list[StepSchema]
 
     @model_validator(mode="after")
