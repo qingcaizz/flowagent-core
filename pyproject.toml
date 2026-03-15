@@ -15,6 +15,8 @@ dependencies = [
     "openai>=1.50",
     "jinja2>=3.1",
     "httpx>=0.24",
+    "ruamel.yaml>=0.18",
+    "typer>=0.9",
 ]
 
 [project.scripts]
