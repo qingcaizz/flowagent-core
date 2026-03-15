@@ -127,7 +127,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. 骨架与引擎核心 | 4/4 | Complete   | 2026-03-15 |
+| 1. 骨架与引擎核心 | 4/4 | Complete    | 2026-03-15 |
 | 2. 内置 Agent + 条件分支 | 0/5 | Not started | - |
 | 3. 心跳 + 记忆 + 自反思 | 0/3 | Not started | - |
 | 4. 自然语言生成 + CLI | 0/3 | Not started | - |
