@@ -115,11 +115,11 @@ Plans:
   1. E2E 测试覆盖：顺序执行、并行执行、条件分支、自然语言生成四条核心路径
   2. `pip install flowagent` 安装后 `flowagent --help` 可用，`flowagent run examples/` 成功执行
   3. CI 通过（lint + type check + tests），PyPI 包元数据完整（README、license、classifiers）
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 06-01: tests/e2e/ — 核心路径 E2E 测试套件（pytest + asyncio）
-- [ ] 06-02: pyproject.toml + CI — PyPI 打包配置 + GitHub Actions CI
+- [ ] 06-02-PLAN.md — pyproject.toml 完整元数据 + README/LICENSE + GitHub Actions CI（lint→typecheck→test）
+- [ ] 06-01-PLAN.md — tests/e2e/：顺序/并行/条件/LLM mock 四条核心路径 E2E 测试套件
 
 ## Progress
 
