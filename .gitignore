@@ -57,3 +57,9 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+# GSD planning docs (internal dev artifacts)
+.planning/
+
+# Claude Code
+.claude/
