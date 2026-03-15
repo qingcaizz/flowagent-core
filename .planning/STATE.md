@@ -34,6 +34,7 @@ Progress: [██░░░░░░░░] 12%
 - Trend: -
 
 *Updated after each plan completion*
+| Phase 01-skeleton-engine-core P02 | 2 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -52,6 +53,9 @@ Recent decisions affecting current work:
 - [01-01]: schema_version 字段预留于 WorkflowSchema（默认 "1"），满足迁移器接口需求
 - [01-01]: TYPE_CHECKING guard 避免 agents/base.py 与 core/state.py 的循环导入
 - [01-01]: load_workflow 抛出 ValueError（包含格式化消息）而非直接透传 ValidationError
+- [01-02]: object.__setattr__ 在 _StepResult.__init__ 避免 __getattr__ 递归，私有属性前缀检查路由 asyncio 内部访问
+- [01-02]: sys.modules.setdefault 使用 _flowagent_dynamic. 命名空间前缀防止动态加载模块覆盖真实包名
+- [01-02]: register_agent 装饰器仅注册副作用，返回原始类不修改，重复注册抛出 ValueError 不静默覆盖
 - [01-03]: secrets.token_hex(2) 4位hex后缀解决同秒运行目录冲突，避免UUID冗长
 - [01-03]: write_summary 在 run.jsonl 追加 type='summary' 鉴别符，使 JSONL 成为自包含审计轨迹
 
