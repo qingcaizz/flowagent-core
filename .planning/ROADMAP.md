@@ -31,14 +31,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. 非法 workflow.yaml（缺字段、类型错误）被 Pydantic 拦截并给出清晰错误信息
   4. BaseAgent 的 run() 接口统一，mock agent 可通过注册表注册并被引擎调用
   5. 每步执行后生成 stepN.json 和 JSONL 运行记录，包含输入、输出、耗时、状态
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 01-01: schema.py — Pydantic v2 workflow.yaml 完整 Schema 定义
-- [ ] 01-02: state.py + registry.py — SharedState（asyncio.Lock 并发安全）+ 注册表（装饰器 + importlib）
-- [ ] 01-03: engine.py — DAG Kahn 拓扑解析 + 顺序执行（并行在 Phase 2 完整实现）
-- [ ] 01-04: agents/base.py — BaseAgent 抽象类 + parse_output() 清洗管线
-- [ ] 01-05: observe/trace.py — stepN.json + JSONL Trace 写入
+- [ ] 01-01-PLAN.md — schema.py + base.py: 类型基础（Pydantic v2 Schema + BaseAgent ABC）
+- [ ] 01-02-PLAN.md — state.py + registry.py: SharedState 点号访问 + Agent 注册表
+- [ ] 01-03-PLAN.md — trace.py: stepN.json + JSONL Trace 可观测性
+- [ ] 01-04-PLAN.md — engine.py + hello_world: DAG 引擎 + 端到端集成验证
 
 ### Phase 2: 内置 Agent + 条件分支
 **Goal**: 用户可在工作流中使用 LLM、规则引擎、Webhook 通知节点，同层节点并行执行，条件边安全路由
@@ -128,7 +127,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. 骨架与引擎核心 | 0/5 | Not started | - |
+| 1. 骨架与引擎核心 | 0/4 | Planned | - |
 | 2. 内置 Agent + 条件分支 | 0/5 | Not started | - |
 | 3. 心跳 + 记忆 + 自反思 | 0/3 | Not started | - |
 | 4. 自然语言生成 + CLI | 0/3 | Not started | - |
