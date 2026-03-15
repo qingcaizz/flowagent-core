@@ -133,4 +133,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. 心跳 + 记忆 + 自反思 | 3/3 | Complete   | 2026-03-15 |
 | 4. 自然语言生成 + CLI | 3/3 | Complete   | 2026-03-15 |
 | 5. 热加载 + 可视化 + 示例 | 4/4 | Complete   | 2026-03-15 |
-| 6. 集成测试 + 发布 | 0/2 | Not started | - |
+| 6. 集成测试 + 发布 | 1/2 | In Progress|  |

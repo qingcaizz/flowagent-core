@@ -50,6 +50,7 @@ Progress: [██████████] 100%
 | Phase 05-hotreload-viz-examples P01 | 1 | 2 tasks | 3 files |
 | Phase 05-hotreload-viz-examples P03 | 1 | 2 tasks | 2 files |
 | Phase 05-hotreload-viz-examples P04 | 3 | 2 tasks | 2 files |
+| Phase 06-integration-tests-release P02 | 2 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -127,6 +128,8 @@ Recent decisions affecting current work:
 - [05-04]: notify URL localhost:9999 + on_failure: warn allows end-to-end example run without real webhook endpoint
 - [05-04]: rule agent condition: True used as unconditional pass-through for structured output without LLM API key
 - [05-04]: Built-in agents auto-registered at CLI run entry point — rule/notify must be imported before engine resolves agent types
+- [Phase 06-02]: ruff>=0.4 requires select/ignore under [tool.ruff.lint] not [tool.ruff] top level
+- [Phase 06-02]: asyncio_mode=auto in [tool.pytest.ini_options] is prerequisite for 06-01 E2E tests — eliminates per-test @pytest.mark.asyncio
 
 ### Pending Todos
 
@@ -140,5 +143,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 05-04-PLAN.md (anti_scam example + Phase 5 full human verification)
+Stopped at: Completed 06-02-PLAN.md (PyPI packaging + CI pipeline)
 Resume file: .planning/phases/06-integration-tests-release/06-01-PLAN.md
