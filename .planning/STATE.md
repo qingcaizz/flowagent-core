@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 ## Current Position
 
 Phase: 2 of 6 (内置 Agents + 条件评估) — IN PROGRESS
-Plan: 2 of 5 in current phase
-Status: 02-02 complete — LLMAgent + security.py
-Last activity: 2026-03-15 — Completed 02-02 (LLMAgent + LLM output cleaning pipeline)
+Plan: 4 of 5 in current phase
+Status: 02-04 complete — AST whitelist condition evaluator + condition.py
+Last activity: 2026-03-15 — Completed 02-04 (AST whitelist safe_eval + evaluate_condition wired to engine)
 
 Progress: [████░░░░░░] 27%
 
@@ -37,6 +37,7 @@ Progress: [████░░░░░░] 27%
 | Phase 01-skeleton-engine-core P04 | 2 | 2 tasks | 5 files |
 | Phase 02-builtin-agents-conditions P01 | 8 | 2 tasks | 4 files |
 | Phase 02-builtin-agents-conditions P02 | 2 | 2 tasks | 2 files |
+| Phase 02-builtin-agents-conditions P04 | 5 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,9 @@ Recent decisions affecting current work:
 - [02-02]: SandboxedEnvironment 强制用于 prompt 渲染，阻断 workflow YAML 中的 SSTI 攻击
 - [02-02]: try_parse_json 返回 (result, error) 元组不抛出异常，安全消费 LLM 输出
 - [02-02]: security.py docstring 预声明 SEC-01/02 函数（is_safe_expr, safe_eval），保持模块说明完整性
+- [Phase 02-builtin-agents-conditions]: ast.List/Tuple in whitelist allows 'x in [a, b]' patterns; ast.Call excluded to block all function invocations
+- [Phase 02-builtin-agents-conditions]: evaluate_condition propagates ValueError/AttributeError as fail-fast signals — no try/except (locked from 01-04)
+- [Phase 02-builtin-agents-conditions]: condition.py is thin wrapper so RuleAgent can reuse safe_eval directly without going through condition layer
 
 ### Pending Todos
 
@@ -86,5 +90,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 02-01-PLAN.md (DAGEngine layered parallel execution)
-Resume file: .planning/phases/02-builtin-agents-conditions/02-03-PLAN.md
+Stopped at: Completed 02-04-PLAN.md (AST whitelist condition evaluator)
+Resume file: .planning/phases/02-builtin-agents-conditions/02-05-PLAN.md

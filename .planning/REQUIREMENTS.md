@@ -11,7 +11,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **CORE-01**: 用户可通过 workflow.yaml 定义完整的多 Agent 工作流（agents、nodes、edges、settings）
 - [x] **CORE-02**: 引擎按拓扑排序执行 DAG 节点，同层节点并行执行
-- [ ] **CORE-03**: 条件边支持安全表达式评估（AST 白名单，非 eval），跳过不满足条件的节点
+- [x] **CORE-03**: 条件边支持安全表达式评估（AST 白名单，非 eval），跳过不满足条件的节点
 - [x] **CORE-04**: SharedState 提供点号路径访问（state.step1.data），Agent 间通过 state 共享数据
 - [x] **CORE-05**: Pydantic v2 Schema 验证 workflow.yaml，非法配置给出清晰错误信息
 - [x] **CORE-06**: Agent 注册表支持装饰器注册和 importlib 动态加载
@@ -65,7 +65,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Security
 
 - [x] **SEC-01**: Jinja2 使用 SandboxedEnvironment，防止 SSTI 注入
-- [ ] **SEC-02**: 条件表达式 AST 白名单评估器，只允许比较/逻辑/属性访问操作
+- [x] **SEC-02**: 条件表达式 AST 白名单评估器，只允许比较/逻辑/属性访问操作
 - [x] **SEC-03**: LLM 输出统一清洗管线（JSON 解析、think 标签剥离、格式修复）
 
 ## v2 Requirements
@@ -106,7 +106,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | CORE-01 | Phase 1 | Complete |
 | CORE-02 | Phase 2 | Complete |
-| CORE-03 | Phase 2 | Pending |
+| CORE-03 | Phase 2 | Complete |
 | CORE-04 | Phase 1 | Complete |
 | CORE-05 | Phase 1 | Complete |
 | CORE-06 | Phase 1 | Complete |
@@ -136,7 +136,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HOT-01 | Phase 5 | Pending |
 | HOT-02 | Phase 5 | Pending |
 | SEC-01 | Phase 2 | Complete |
-| SEC-02 | Phase 2 | Pending |
+| SEC-02 | Phase 2 | Complete |
 | SEC-03 | Phase 2 | Complete |
 
 **Coverage:**
