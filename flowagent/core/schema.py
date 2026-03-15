@@ -10,7 +10,7 @@ Provides:
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -49,6 +49,14 @@ class WorkflowSchema(BaseModel):
         schema_version   — reserved for future schema migration (default: "1")
         max_concurrency  — global upper bound on concurrent step execution
                            (default: 10, enforced via asyncio.Semaphore in DAGEngine)
+        default_timeout  — global per-step timeout in seconds (default: 30.0, None = no timeout).
+                           Individual steps can override via step.config['timeout'].
+        on_timeout       — strategy when a step times out:
+                           "abort"    — treat timeout as failure; subsequent layers skip (fail-fast)
+                           "skip"     — mark step as skipped; dependent steps skip; others continue
+                           "continue" — mark step as timed_out; workflow continues uninterrupted
+        reflect          — if True, automatically run ReflectorAgent after workflow completes
+                           (reserved for Phase 03 reflection; default: False)
         steps            — ordered list of workflow steps
     """
 
@@ -58,6 +66,9 @@ class WorkflowSchema(BaseModel):
     version: str = "1.0"
     schema_version: str = "1"
     max_concurrency: int = 10
+    default_timeout: float | None = 30.0
+    on_timeout: Literal["abort", "skip", "continue"] = "continue"
+    reflect: bool = False
     steps: list[StepSchema]
 
     @model_validator(mode="after")
