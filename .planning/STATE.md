@@ -5,36 +5,36 @@
 See: .planning/PROJECT.md (updated 2026-03-15)
 
 **Core value:** 自然语言描述场景 → LLM 自动生成可执行的完整工作流配置
-**Current focus:** Phase 1 — 骨架与引擎核心
+**Current focus:** Phase 1 完成 — 骨架与引擎核心
 
 ## Current Position
 
-Phase: 1 of 6 (骨架与引擎核心)
-Plan: 3 of 4 in current phase
-Status: In progress
-Last activity: 2026-03-15 — Completed 01-03 (TraceWriter observability module)
+Phase: 1 of 6 (骨架与引擎核心) — COMPLETED
+Plan: 4 of 4 in current phase
+Status: Phase 1 complete, ready for Phase 2
+Last activity: 2026-03-15 — Completed 01-04 (DAGEngine + hello_world 端到端验证)
 
-Progress: [██░░░░░░░░] 12%
+Progress: [████░░░░░░] 20%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 1.5 min
-- Total execution time: 0.05 hours
+- Total plans completed: 4
+- Average duration: 1.75 min
+- Total execution time: 0.12 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-skeleton-engine-core | 2 | 3 min | 1.5 min |
+| 01-skeleton-engine-core | 4 | 7 min | 1.75 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (2 min), 01-03 (1 min)
-- Trend: -
+- Last 5 plans: 01-01 (2 min), 01-02 (2 min), 01-03 (1 min), 01-04 (2 min)
+- Trend: stable ~2 min/plan
 
 *Updated after each plan completion*
-| Phase 01-skeleton-engine-core P02 | 2 | 2 tasks | 3 files |
+| Phase 01-skeleton-engine-core P04 | 2 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -58,6 +58,10 @@ Recent decisions affecting current work:
 - [01-02]: register_agent 装饰器仅注册副作用，返回原始类不修改，重复注册抛出 ValueError 不静默覆盖
 - [01-03]: secrets.token_hex(2) 4位hex后缀解决同秒运行目录冲突，避免UUID冗长
 - [01-03]: write_summary 在 run.jsonl 追加 type='summary' 鉴别符，使 JSONL 成为自包含审计轨迹
+- [01-04]: fail-fast 是用户锁定决策：首个失败节点触发所有后续节点 skipped，不继续尝试
+- [01-04]: kahn_sort 先将所有节点初始化为 in_degree=0，再累加，避免遗漏孤立节点
+- [01-04]: AgentResult.output 非 dict 时包装为 {'output': value}，保持 state.get_raw() 返回统一 dict 形状
+- [01-04]: input_data 截取 str[:200]，trace 记录可读不冗长
 
 ### Pending Todos
 
@@ -71,5 +75,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 01-03-PLAN.md (TraceWriter observability: stepN.json + JSONL)
-Resume file: .planning/phases/01-skeleton-engine-core/01-04-PLAN.md
+Stopped at: Completed 01-04-PLAN.md (DAGEngine + hello_world 端到端验证 — Phase 1 完成)
+Resume file: .planning/phases/02-*/  (Phase 2 — LLM Agent 集成)
