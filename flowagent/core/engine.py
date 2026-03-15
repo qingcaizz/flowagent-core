@@ -379,7 +379,11 @@ class DAGEngine:
             timed_out=monitor_status["timed_out"],
         )
 
-        # ── 7. Display Rich run summary ──────────────────────────────────────
+        # ── 7. Run post-execution reflection (if enabled) ───────────────────
+        if workflow.reflect:
+            await self._run_reflector(workflow, run_dir, workflow_dir)
+
+        # ── 8. Display Rich run summary ──────────────────────────────────────
         console.rule("[bold]Run Summary[/bold]")
         console.print(
             f"  Workflow : [cyan]{workflow.name}[/cyan]\n"
@@ -540,3 +544,58 @@ class DAGEngine:
             if raw is not None:
                 input_data[dep] = str(raw)[:200]
         return input_data
+
+    async def _run_reflector(
+        self,
+        workflow: WorkflowSchema,
+        run_dir: Path,
+        workflow_dir: str,
+    ) -> None:
+        """Post-execution hook: run ReflectorAgent if workflow.reflect is True.
+
+        Uses a local import of registry to avoid circular import issues at
+        module load time.  All exceptions are caught so that reflection
+        failure never affects the main workflow return value.
+
+        Args:
+            workflow:     Validated WorkflowSchema (provides reflect_config).
+            run_dir:      Path to the current run directory (contains run.jsonl).
+            workflow_dir: Workflow directory passed to CapabilitiesManager.
+        """
+        # Local import avoids potential circular dependency at module level.
+        from flowagent.agents.base import AgentContext  # noqa: F401 (already imported at top)
+
+        try:
+            agent_cls = registry.get("reflector")
+        except KeyError:
+            console.print(
+                "[yellow]WARNING[/yellow] 'reflector' agent not registered, skipping reflection"
+            )
+            return
+
+        reflect_cfg: dict[str, Any] = {
+            **workflow.reflect_config,
+            "run_jsonl": str(run_dir / "run.jsonl"),
+            "workflow_dir": workflow_dir,
+        }
+        ctx = AgentContext(
+            step_id="__reflector__",
+            config=reflect_cfg,
+            state=SharedState(),
+            workflow_dir=workflow_dir,
+        )
+        agent = agent_cls()
+        try:
+            result = await agent.run(ctx)
+            if result.status == "success":
+                updated = (
+                    result.output.get("updated_sections", []) if result.output else []
+                )
+                console.print(
+                    f"[dim]Reflection complete — updated sections: {updated}[/dim]"
+                )
+            else:
+                console.print(f"[yellow]Reflection failed: {result.error}[/yellow]")
+        except Exception as exc:
+            # Reflection is best-effort; never fail the main workflow.
+            console.print(f"[yellow]Reflection error (non-fatal): {exc}[/yellow]")

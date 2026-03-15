@@ -57,6 +57,9 @@ class WorkflowSchema(BaseModel):
                            "continue" — mark step as timed_out; workflow continues uninterrupted
         reflect          — if True, automatically run ReflectorAgent after workflow completes
                            (reserved for Phase 03 reflection; default: False)
+        reflect_config   — LLM configuration passed to ReflectorAgent (default: empty dict).
+                           Example keys: model, api_key, base_url.
+                           Only used when reflect=True.
         steps            — ordered list of workflow steps
     """
 
@@ -69,6 +72,7 @@ class WorkflowSchema(BaseModel):
     default_timeout: float | None = 30.0
     on_timeout: Literal["abort", "skip", "continue"] = "continue"
     reflect: bool = False
+    reflect_config: dict[str, Any] = Field(default_factory=dict)
     steps: list[StepSchema]
 
     @model_validator(mode="after")
