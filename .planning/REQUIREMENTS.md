@@ -21,8 +21,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **AGNT-01**: BaseAgent 抽象类定义统一的 run(ctx) → AgentResult 接口
 - [x] **AGNT-02**: LLMAgent 支持 OpenAI 兼容 API（含 Zhipu、DeepSeek 等国内模型，通过 base_url 覆盖）
 - [x] **AGNT-03**: LLMAgent 支持 Jinja2 模板渲染 prompt，变量从 AgentContext 注入
-- [ ] **AGNT-04**: RuleAgent 支持 JSON 规则匹配引擎
-- [ ] **AGNT-05**: NotifyAgent 支持 Webhook 通知
+- [x] **AGNT-04**: RuleAgent 支持 JSON 规则匹配引擎
+- [x] **AGNT-05**: NotifyAgent 支持 Webhook 通知
 - [ ] **AGNT-06**: ReflectorAgent 读取执行链路 → LLM 分析 → 更新 capabilities.md
 
 ### Memory
@@ -113,8 +113,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AGNT-01 | Phase 1 | Complete |
 | AGNT-02 | Phase 2 | Complete |
 | AGNT-03 | Phase 2 | Complete |
-| AGNT-04 | Phase 2 | Pending |
-| AGNT-05 | Phase 2 | Pending |
+| AGNT-04 | Phase 2 | Complete |
+| AGNT-05 | Phase 2 | Complete |
 | AGNT-06 | Phase 3 | Pending |
 | MEM-01 | Phase 3 | Pending |
 | MEM-02 | Phase 3 | Pending |

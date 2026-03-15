@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 ## Current Position
 
 Phase: 2 of 6 (内置 Agents + 条件评估) — IN PROGRESS
-Plan: 4 of 5 in current phase
-Status: 02-04 complete — AST whitelist condition evaluator + condition.py
-Last activity: 2026-03-15 — Completed 02-04 (AST whitelist safe_eval + evaluate_condition wired to engine)
+Plan: 3 of 5 in current phase (completed: 01,02,04,03 — out-of-order, wave deps)
+Status: 02-03 complete — RuleAgent (JSON rule engine) + NotifyAgent (webhook)
+Last activity: 2026-03-15 — Completed 02-03 (RuleAgent + NotifyAgent, Phase 2 three agent types done)
 
-Progress: [████░░░░░░] 27%
+Progress: [████░░░░░░] 30%
 
 ## Performance Metrics
 
@@ -38,6 +38,7 @@ Progress: [████░░░░░░] 27%
 | Phase 02-builtin-agents-conditions P01 | 8 | 2 tasks | 4 files |
 | Phase 02-builtin-agents-conditions P02 | 2 | 2 tasks | 2 files |
 | Phase 02-builtin-agents-conditions P04 | 5 | 2 tasks | 3 files |
+| Phase 02-builtin-agents-conditions P03 | 5 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -77,6 +78,9 @@ Recent decisions affecting current work:
 - [Phase 02-builtin-agents-conditions]: ast.List/Tuple in whitelist allows 'x in [a, b]' patterns; ast.Call excluded to block all function invocations
 - [Phase 02-builtin-agents-conditions]: evaluate_condition propagates ValueError/AttributeError as fail-fast signals — no try/except (locked from 01-04)
 - [Phase 02-builtin-agents-conditions]: condition.py is thin wrapper so RuleAgent can reuse safe_eval directly without going through condition layer
+- [Phase 02-03]: RuleAgent 直接调用 safe_eval（不经 condition.py），因为 condition.py 是无逻辑 thin wrapper
+- [Phase 02-03]: on_failure 默认 warn 遵循最小惊讶原则：通知失败不中断业务工作流
+- [Phase 02-03]: _render_payload 递归处理 dict/list/str，保持非字符串类型原样
 
 ### Pending Todos
 
@@ -90,5 +94,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 02-04-PLAN.md (AST whitelist condition evaluator)
+Stopped at: Completed 02-03-PLAN.md (RuleAgent + NotifyAgent)
 Resume file: .planning/phases/02-builtin-agents-conditions/02-05-PLAN.md
