@@ -18,6 +18,7 @@ from typing import Any
 
 from rich.console import Console
 
+import flowagent.agents  # noqa: F401 — triggers @register_agent for built-in agents (rule, notify)
 from flowagent.agents.base import AgentContext, AgentResult
 from flowagent.core.condition import evaluate_condition
 from flowagent.core.heartbeat import HeartbeatMonitor

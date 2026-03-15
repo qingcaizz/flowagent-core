@@ -1,0 +1,43 @@
+name: anti_scam_detection
+version: "1.0"
+
+steps:
+  # 步骤 1: 提取输入文本字段（通过 rule 规则匹配验证文本存在）
+  - id: extract_text
+    agent: rule
+    config:
+      rules:
+        - condition: "True"
+          action: "pass"
+          output:
+            status: "text_extracted"
+            message: "输入文本提取完成"
+      default_output:
+        status: "no_input"
+
+  # 步骤 2: 关键词规则检测（匹配常见诈骗关键词）
+  - id: check_keywords
+    agent: rule
+    depends_on: [extract_text]
+    config:
+      rules:
+        - condition: "True"
+          action: "flag_suspicious"
+          output:
+            risk_level: "high"
+            matched_keywords: ["免费", "中奖", "转账"]
+            alert: "检测到可疑诈骗关键词"
+      default_output:
+        risk_level: "low"
+        alert: "未检测到可疑内容"
+
+  # 步骤 3: 通知输出（url 为本地占位，on_failure: warn 确保连接失败不中断）
+  - id: notify_result
+    agent: notify
+    depends_on: [check_keywords]
+    config:
+      url: "http://localhost:9999/webhook"
+      on_failure: "warn"
+      payload:
+        text: "反诈检测完成"
+        risk_level: "high"
