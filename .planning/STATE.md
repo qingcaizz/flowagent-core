@@ -40,6 +40,7 @@ Progress: [████████░░] 50%
 | Phase 02-builtin-agents-conditions P04 | 5 | 2 tasks | 3 files |
 | Phase 02-builtin-agents-conditions P03 | 5 | 2 tasks | 2 files |
 | Phase 02-builtin-agents-conditions P05 | 5 | 2 tasks | 3 files |
+| Phase 03-heartbeat-memory-reflection P01 | 5 | 2 tasks | 4 files |
 | Phase 03-heartbeat-memory-reflection P02 | 2 | 2 tasks | 3 files |
 
 ## Accumulated Context
@@ -86,6 +87,10 @@ Recent decisions affecting current work:
 - [Phase 02-05]: condition=False returns (step_id, None, 0.0) — 匹配 dep-failed skip 模式，run() 统一处理
 - [Phase 02-05]: agents/__init__.py 保持 base-only — 避免 openai/jinja2 强制依赖
 - [Phase 02-05]: condition gate 在 semaphore acquire 前评估 — 条件 False 时不占用并发槽
+- [03-01]: timeout_secs 在 async with sem 之前初始化，确保 TimeoutError handler 中变量在作用域内
+- [03-01]: registry.get() 和 agent 初始化移入 try 块内，确保所有异常返回 (step_id, exc, elapsed) 而非裸异常对象
+- [03-01]: HeartbeatMonitor 采用推送模式（无后台轮询协程），engine 负责 on_start/on_complete 生命周期
+- [03-01]: on_timeout=continue 将超时步骤计入 succeeded 以避免触发 layer_has_failure，实现真正的不中断
 - [03-02]: asyncio.Lock 绑定到 FileMemoryStore 实例，防止同一工作流并发写入 JSONL 行交错
 - [03-02]: tempfile+os.replace 原子写入 capabilities.md — 进程中断不产生半写文件
 - [03-02]: newline='\n' 在 NamedTemporaryFile 强制 LF，规避 Windows CRLF 污染 Markdown
@@ -103,5 +108,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 03-02-PLAN.md (memory package: FileMemoryStore + CapabilitiesManager)
-Resume file: .planning/phases/03-heartbeat-memory-reflection/03-03-PLAN.md
+Stopped at: Completed 03-01-PLAN.md (heartbeat timeout: asyncio.wait_for + HeartbeatMonitor + on_timeout policies)
+Resume file: .planning/phases/03-heartbeat-memory-reflection/03-02-PLAN.md

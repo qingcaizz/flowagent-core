@@ -33,9 +33,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Heartbeat
 
-- [ ] **BEAT-01**: asyncio 协程心跳监控，定时检测 Agent 存活状态
-- [ ] **BEAT-02**: Agent 超时自动触发回调（日志告警 + 可配置的超时处理策略）
-- [ ] **BEAT-03**: 心跳状态可通过 API 查询（用于 CLI 展示）
+- [x] **BEAT-01**: asyncio 协程心跳监控，定时检测 Agent 存活状态
+- [x] **BEAT-02**: Agent 超时自动触发回调（日志告警 + 可配置的超时处理策略）
+- [x] **BEAT-03**: 心跳状态可通过 API 查询（用于 CLI 展示）
 
 ### Generate
 
@@ -119,9 +119,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MEM-01 | Phase 3 | Complete |
 | MEM-02 | Phase 3 | Complete |
 | MEM-03 | Phase 3 | Complete |
-| BEAT-01 | Phase 3 | Pending |
-| BEAT-02 | Phase 3 | Pending |
-| BEAT-03 | Phase 3 | Pending |
+| BEAT-01 | Phase 3 | Complete |
+| BEAT-02 | Phase 3 | Complete |
+| BEAT-03 | Phase 3 | Complete |
 | GEN-01 | Phase 4 | Pending |
 | GEN-02 | Phase 4 | Pending |
 | GEN-03 | Phase 4 | Pending |
