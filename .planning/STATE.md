@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 ## Current Position
 
 Phase: 5 of 6 (hotreload-viz-examples) — IN PROGRESS
-Plan: 2 of 4 in current phase (completed: 01, 02)
-Status: 05-02 complete — Mermaid DAG 可视化 generate_mermaid，支持四状态节点着色
-Last activity: 2026-03-15 — Completed 05-02 (Mermaid DAG visualization: generate_mermaid with status coloring)
+Plan: 3 of 4 in current phase (completed: 01, 02, 03)
+Status: 05-03 complete — flowagent dev 命令，asyncio 热加载监控循环，Windows-safe KeyboardInterrupt
+Last activity: 2026-03-15 — Completed 05-03 (dev command: YAML hot-reload monitoring with _dev_loop + FileWatcher)
 
 Progress: [██████████] 100%
 
@@ -48,6 +48,7 @@ Progress: [██████████] 100%
 | Phase 04-nl-generation-cli P03 | 15 | 2 tasks | 2 files |
 | Phase 05-hotreload-viz-examples P02 | 1 | 2 tasks | 2 files |
 | Phase 05-hotreload-viz-examples P01 | 1 | 2 tasks | 3 files |
+| Phase 05-hotreload-viz-examples P03 | 1 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -120,6 +121,8 @@ Recent decisions affecting current work:
 - [Phase 05-hotreload-viz-examples]: HotReloadConfig._reload() raises ValueError internally; reload() public catches+logs, returns False — separation of internal strictness vs external resilience
 - [Phase 05-hotreload-viz-examples]: watchdog asyncio bridge: loop.call_soon_threadsafe(queue.put_nowait, signal) — only thread-safe way to push from watchdog thread into asyncio event loop
 - [Phase 05-hotreload-viz-examples]: FileWatcher.stop() uses try/finally for observer.join(timeout=5.0) — prevents OSError on process exit from unclean thread termination
+- [Phase 05-03]: dev_command uses try/except KeyboardInterrupt (not loop.add_signal_handler) — Windows-safe signal handling
+- [Phase 05-03]: Lazy import of HotReloadConfig/FileWatcher inside _dev_loop — avoids watchdog/ruamel.yaml load at CLI startup
 
 ### Pending Todos
 
@@ -133,5 +136,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 05-02-PLAN.md (Mermaid DAG visualization: generate_mermaid)
-Resume file: .planning/phases/05-hotreload-viz-examples/05-03-PLAN.md
+Stopped at: Completed 05-03-PLAN.md (dev command: flowagent dev YAML hot-reload monitoring)
+Resume file: .planning/phases/05-hotreload-viz-examples/05-04-PLAN.md

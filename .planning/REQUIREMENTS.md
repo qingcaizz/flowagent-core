@@ -55,7 +55,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **CLI-01**: `flowagent new` 通过 Rich 交互引导创建工作流项目
 - [x] **CLI-02**: `flowagent run <workflow.yaml>` 执行工作流
 - [x] **CLI-03**: `flowagent validate <workflow.yaml>` 校验配置合法性
-- [ ] **CLI-04**: `flowagent dev` 开发模式（YAML 热加载 + 实时日志）
+- [x] **CLI-04**: `flowagent dev` 开发模式（YAML 热加载 + 实时日志）
 
 ### Hot Reload
 
@@ -132,7 +132,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CLI-01 | Phase 4 | Complete |
 | CLI-02 | Phase 4 | Complete |
 | CLI-03 | Phase 4 | Complete |
-| CLI-04 | Phase 5 | Pending |
+| CLI-04 | Phase 5 | Complete |
 | HOT-01 | Phase 5 | Complete |
 | HOT-02 | Phase 5 | Complete |
 | SEC-01 | Phase 2 | Complete |
