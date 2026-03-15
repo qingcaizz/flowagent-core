@@ -401,9 +401,20 @@ class DAGEngine:
                 console.print(f"[yellow]SKIPPED[/yellow]  {step_id}")
                 return step_id, None, 0.0
 
-            # Check condition field — evaluation reserved for 02-04.
+            # Evaluate condition: None → run, True → run, False → skip, error → fail-fast.
             if step.condition is not None:
-                _evaluate_condition(step.condition, state)
+                cond_result = _evaluate_condition(step.condition, state)
+                if not cond_result:
+                    skip_result = AgentResult(output=None, status="skipped")
+                    await tracer.write_step(
+                        step_index=step_index_start + layer.index(step_id),
+                        step_id=step_id,
+                        input_data={},
+                        result=skip_result,
+                        elapsed_seconds=0.0,
+                    )
+                    console.print(f"[yellow]SKIPPED[/yellow]  {step_id}  [dim](condition=False)[/dim]")
+                    return step_id, None, 0.0
 
             # Acquire semaphore before running the agent.
             async with sem:
