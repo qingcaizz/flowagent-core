@@ -18,6 +18,7 @@ from typing import Any
 from rich.console import Console
 
 from flowagent.agents.base import AgentContext, AgentResult
+from flowagent.core.condition import evaluate_condition
 from flowagent.core.registry import registry
 from flowagent.core.schema import StepSchema, WorkflowSchema, load_workflow
 from flowagent.core.state import SharedState
@@ -143,22 +144,23 @@ def get_dag_layers(steps: list[StepSchema]) -> list[list[str]]:
 
 
 def _evaluate_condition(expr: str, state: SharedState) -> bool:
-    """Placeholder for condition expression evaluation.
+    """Evaluate a condition expression against the current SharedState.
 
-    This interface is reserved for the 02-04 ConditionEvaluator plan.
-    Raises NotImplementedError until the evaluator is implemented.
+    Delegates to :func:`~flowagent.core.condition.evaluate_condition` which
+    uses the AST whitelist evaluator (SEC-02) for safe execution.
 
     Args:
         expr:  The condition expression string from StepSchema.condition.
         state: The current SharedState instance.
 
+    Returns:
+        ``True`` if the condition is met, ``False`` otherwise.
+
     Raises:
-        NotImplementedError: Always, until 02-04 implements evaluation.
+        ValueError: If *expr* contains blocked/unsafe constructs.
+        AttributeError: If *expr* references a non-existent state field.
     """
-    raise NotImplementedError(
-        f"Condition evaluation not yet implemented (expr={expr!r}). "
-        "Will be implemented in plan 02-04."
-    )
+    return evaluate_condition(expr, state)
 
 
 class DAGEngine:
