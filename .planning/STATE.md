@@ -9,10 +9,10 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 
 ## Current Position
 
-Phase: 5 of 6 (hotreload-viz-examples) — IN PROGRESS
-Plan: 3 of 4 in current phase (completed: 01, 02, 03)
-Status: 05-03 complete — flowagent dev 命令，asyncio 热加载监控循环，Windows-safe KeyboardInterrupt
-Last activity: 2026-03-15 — Completed 05-03 (dev command: YAML hot-reload monitoring with _dev_loop + FileWatcher)
+Phase: 5 of 6 (hotreload-viz-examples) — COMPLETE
+Plan: 4 of 4 in current phase (completed: 01, 02, 03, 04)
+Status: 05-04 complete — anti_scam example, Phase 5 human verification (hot-reload + Mermaid + end-to-end confirmed)
+Last activity: 2026-03-15 — Completed 05-04 (anti_scam example + Phase 5 full verification checkpoint)
 
 Progress: [██████████] 100%
 
@@ -49,6 +49,7 @@ Progress: [██████████] 100%
 | Phase 05-hotreload-viz-examples P02 | 1 | 2 tasks | 2 files |
 | Phase 05-hotreload-viz-examples P01 | 1 | 2 tasks | 3 files |
 | Phase 05-hotreload-viz-examples P03 | 1 | 2 tasks | 2 files |
+| Phase 05-hotreload-viz-examples P04 | 3 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,9 @@ Recent decisions affecting current work:
 - [Phase 05-hotreload-viz-examples]: FileWatcher.stop() uses try/finally for observer.join(timeout=5.0) — prevents OSError on process exit from unclean thread termination
 - [Phase 05-03]: dev_command uses try/except KeyboardInterrupt (not loop.add_signal_handler) — Windows-safe signal handling
 - [Phase 05-03]: Lazy import of HotReloadConfig/FileWatcher inside _dev_loop — avoids watchdog/ruamel.yaml load at CLI startup
+- [05-04]: notify URL localhost:9999 + on_failure: warn allows end-to-end example run without real webhook endpoint
+- [05-04]: rule agent condition: True used as unconditional pass-through for structured output without LLM API key
+- [05-04]: Built-in agents auto-registered at CLI run entry point — rule/notify must be imported before engine resolves agent types
 
 ### Pending Todos
 
@@ -136,5 +140,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 05-03-PLAN.md (dev command: flowagent dev YAML hot-reload monitoring)
-Resume file: .planning/phases/05-hotreload-viz-examples/05-04-PLAN.md
+Stopped at: Completed 05-04-PLAN.md (anti_scam example + Phase 5 full human verification)
+Resume file: .planning/phases/06-integration-tests-release/06-01-PLAN.md
