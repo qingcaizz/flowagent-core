@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
  (completed 2026-03-15)
 - [x] **Phase 4: 自然语言生成 + CLI** - WorkflowGenerator（few-shot + Pydantic 验证）、CLI new/run/validate 命令 (completed 2026-03-15)
 - [x] **Phase 5: 热加载 + 可视化 + 示例** - watchdog 热加载、Mermaid DAG 可视化、flowagent dev 模式、anti-scam 迁移示例 (completed 2026-03-15)
-- [ ] **Phase 6: 集成测试 + 发布** - E2E 测试套件、PyPI 打包准备、CI 配置
+- [x] **Phase 6: 集成测试 + 发布** - E2E 测试套件、PyPI 打包准备、CI 配置 (completed 2026-03-15)
 
 ## Phase Details
 
@@ -133,4 +133,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. 心跳 + 记忆 + 自反思 | 3/3 | Complete   | 2026-03-15 |
 | 4. 自然语言生成 + CLI | 3/3 | Complete   | 2026-03-15 |
 | 5. 热加载 + 可视化 + 示例 | 4/4 | Complete   | 2026-03-15 |
-| 6. 集成测试 + 发布 | 1/2 | In Progress|  |
+| 6. 集成测试 + 发布 | 2/2 | Complete   | 2026-03-15 |

@@ -9,10 +9,10 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 
 ## Current Position
 
-Phase: 5 of 6 (hotreload-viz-examples) — COMPLETE
-Plan: 4 of 4 in current phase (completed: 01, 02, 03, 04)
-Status: 05-04 complete — anti_scam example, Phase 5 human verification (hot-reload + Mermaid + end-to-end confirmed)
-Last activity: 2026-03-15 — Completed 05-04 (anti_scam example + Phase 5 full verification checkpoint)
+Phase: 6 of 6 (integration-tests-release) — IN PROGRESS
+Plan: 1 of 2 in current phase (completed: 01)
+Status: 06-01 complete — E2E test suite (8 tests, 4 core paths: sequential/parallel/conditional/LLM-mocked)
+Last activity: 2026-03-15 — Completed 06-01 (E2E tests + conftest fake agents)
 
 Progress: [██████████] 100%
 
@@ -51,6 +51,7 @@ Progress: [██████████] 100%
 | Phase 05-hotreload-viz-examples P03 | 1 | 2 tasks | 2 files |
 | Phase 05-hotreload-viz-examples P04 | 3 | 2 tasks | 2 files |
 | Phase 06-integration-tests-release P02 | 2 | 2 tasks | 5 files |
+| Phase 06-integration-tests-release P01 | 12 | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -130,6 +131,9 @@ Recent decisions affecting current work:
 - [05-04]: Built-in agents auto-registered at CLI run entry point — rule/notify must be imported before engine resolves agent types
 - [Phase 06-02]: ruff>=0.4 requires select/ignore under [tool.ruff.lint] not [tool.ruff] top level
 - [Phase 06-02]: asyncio_mode=auto in [tool.pytest.ini_options] is prerequisite for 06-01 E2E tests — eliminates per-test @pytest.mark.asyncio
+- [Phase 06-01]: Fake agents registered at module level in conftest.py ensures registry populated before engine resolves agent types
+- [Phase 06-01]: LLM path patched via LLMAgent.run not openai client — tests FlowAgent routing layer, not provider adapter
+- [Phase 06-01]: asyncio_default_fixture_loop_scope=function in pyproject.toml eliminates pytest-asyncio deprecation warning in CI
 
 ### Pending Todos
 
@@ -143,5 +147,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 06-02-PLAN.md (PyPI packaging + CI pipeline)
-Resume file: .planning/phases/06-integration-tests-release/06-01-PLAN.md
+Stopped at: Completed 06-01-PLAN.md (E2E test suite — 8 tests, 4 core paths)
+Resume file: .planning/phases/06-integration-tests-release/06-02-PLAN.md
