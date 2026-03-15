@@ -14,7 +14,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: 骨架与引擎核心** - 构建所有层的基础依赖：schema、SharedState、注册表、DAG 顺序执行引擎、Trace 可观测性 (completed 2026-03-15)
 - [x] **Phase 2: 内置 Agent + 条件分支** - 实现 LLMAgent、RuleAgent、NotifyAgent，完整 DAG 并行执行、条件边、安全层 (completed 2026-03-15)
-- [x] **Phase 3: 心跳 + 记忆 + 自反思** - HeartbeatMonitor、FileMemoryStore、capabilities.md 管理、ReflectorAgent (completed 2026-03-15)
+- [x] **Phase 3: 心跳 + 记忆 + 自反思** - HeartbeatMonitor、FileMemoryStore、capabilities.md 管理、ReflectorAgent
+ (completed 2026-03-15)
 - [ ] **Phase 4: 自然语言生成 + CLI** - WorkflowGenerator（few-shot + Pydantic 验证）、CLI new/run/validate 命令
 - [ ] **Phase 5: 热加载 + 可视化 + 示例** - watchdog 热加载、Mermaid DAG 可视化、flowagent dev 模式、anti-scam 迁移示例
 - [ ] **Phase 6: 集成测试 + 发布** - E2E 测试套件、PyPI 打包准备、CI 配置
@@ -83,12 +84,12 @@ Plans:
   2. 生成失败（schema 不合法）时自动重试修复，最终给出可执行配置或明确失败原因
   3. 同时生成配套的 prompt 模板文件和 config 配置，形成完整项目骨架
   4. `flowagent new` 交互引导创建工作流项目，`flowagent run` 执行，`flowagent validate` 校验
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 04-01: generate/generator.py — WorkflowGenerator（few-shot + schema 约束 + Pydantic 验证 + 自动重试）
-- [ ] 04-02: generate/templates/ — Jinja2 few-shot 模板库（sequential / parallel / conditional）
-- [ ] 04-03: cli/main.py — Typer CLI new/run/validate 命令 + Rich 交互
+- [ ] 04-01-PLAN.md — WorkflowGenerator：few-shot + schema 注入 + error-feedback retry（GEN-01/02/03）
+- [ ] 04-02-PLAN.md — scaffold_project：项目骨架文件生成（workflow.yaml + prompts/*.j2 + config.yaml）（GEN-04）
+- [ ] 04-03-PLAN.md — CLI 三命令（flowagent new/run/validate）+ Rich 交互 + 人工验证 checkpoint（CLI-01/02/03）
 
 ### Phase 5: 热加载 + 可视化 + 示例
 **Goal**: `flowagent dev` 模式下修改 YAML 实时生效；Mermaid 图展示 DAG 结构；anti-scam 示例验证框架真实可用
