@@ -12,7 +12,7 @@ FlowAgent 从零到可发布 PyPI 包，分六个阶段交付。Phase 1 构建�
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [x] **Phase 1: 骨架与引擎核心** - 构建所有层的基础依赖：schema、SharedState、注册表、DAG 顺序执行引擎、Trace 可观测性 (completed 2026-03-15)
+- [x] **Phase 1: 骨架与引擎核心** - 构建所有层的基础依赖：schema、SharedState、注册表、DAG 顺序执行引擎、Trace 可观测性 (completed 2026-03-15)
 - [ ] **Phase 2: 内置 Agent + 条件分支** - 实现 LLMAgent、RuleAgent、NotifyAgent，完整 DAG 并行执行、条件边、安全层
 - [ ] **Phase 3: 心跳 + 记忆 + 自反思** - HeartbeatMonitor、FileMemoryStore、capabilities.md 管理、ReflectorAgent
 - [ ] **Phase 4: 自然语言生成 + CLI** - WorkflowGenerator（few-shot + Pydantic 验证）、CLI new/run/validate 命令
@@ -49,14 +49,14 @@ Plans:
   3. 条件边表达式（AST 白名单）正确路由，满足条件的分支执行，不满足的跳过
   4. RuleAgent JSON 规则匹配、NotifyAgent Webhook 通知均可独立完成任务
   5. Jinja2 使用 SandboxedEnvironment，注入恶意模板字符串不产生代码执行；LLM 输出经清洗管线去除 think 标签和 markdown fence
-**Plans**: TBD
+**Plans**: 5 plans
 
 Plans:
-- [ ] 02-01: engine.py 并行扩展 — Kahn 算法分层 + `asyncio.gather` 同层并发 + 生命周期钩子
-- [ ] 02-02: agents/llm_agent.py — AsyncOpenAI + Jinja2 SandboxedEnvironment + tenacity 重试
-- [ ] 02-03: agents/rule_agent.py + notify_agent.py — JSON 规则引擎 + Webhook 通知
-- [ ] 02-04: core/condition.py — AST 白名单条件评估器（比较/逻辑/属性访问）
-- [ ] 02-05: core/security.py — SEC-01/02/03 安全层统一测试验证
+- [ ] 02-01-PLAN.md — engine.py 分层并行重构 + schema 扩展（condition/max_concurrency）+ 依赖更新
+- [ ] 02-02-PLAN.md — LLMAgent（AsyncOpenAI + Jinja2 SandboxedEnvironment）+ LLM 输出清洗管线
+- [ ] 02-03-PLAN.md — RuleAgent（JSON 规则匹配）+ NotifyAgent（Webhook 通知）
+- [ ] 02-04-PLAN.md — AST 白名单条件评估器（is_safe_expr/safe_eval）+ condition.py 引擎接口
+- [ ] 02-05-PLAN.md — 引擎集成条件评估 + SEC-01/02/03 安全层端到端验证
 
 ### Phase 3: 心跳 + 记忆 + 自反思
 **Goal**: 工作流运行时有存活监控，执行历史可长期保存并按关键词检索，ReflectorAgent 自动分析链路并更新 capabilities
