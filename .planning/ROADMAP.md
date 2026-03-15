@@ -67,12 +67,12 @@ Plans:
   2. 心跳状态可通过 CLI 查询，展示当前各节点存活状态
   3. FileMemoryStore 跨运行读写记忆，不同 workflow 实例的记忆互相隔离
   4. capabilities.md 按关键词检索返回相关条目，ReflectorAgent 运行后更新 capabilities 内容
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: heartbeat/monitor.py — asyncio 协程心跳 + 超时回调 + CLI 查询 API
-- [ ] 03-02: memory/store.py — FileMemoryStore 读写搜索 + capabilities.md 管理器
-- [ ] 03-03: agents/reflector_agent.py — 链路读取 → LLM 分析 → capabilities 原子写入
+- [ ] 03-01-PLAN.md — schema 扩展 + HeartbeatMonitor + asyncio.wait_for 超时 + engine 集成
+- [ ] 03-02-PLAN.md — flowagent/memory/ 包：FileMemoryStore（JSONL 隔离存储）+ CapabilitiesManager（原子分区读写）
+- [ ] 03-03-PLAN.md — ReflectorAgent（注册为 "reflector"）+ DAGEngine 后置钩子集成
 
 ### Phase 4: 自然语言生成 + CLI
 **Goal**: 用户用自然语言描述业务场景，CLI 引导生成合法 workflow.yaml；`flowagent run/validate/new` 命令可用
