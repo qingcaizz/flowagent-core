@@ -75,5 +75,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 01-04-PLAN.md (DAGEngine + hello_world 端到端验证 — Phase 1 完成)
-Resume file: .planning/phases/02-*/  (Phase 2 — LLM Agent 集成)
+Stopped at: Phase 2 context gathered
+Resume file: .planning/phases/02-builtin-agents-conditions/02-CONTEXT.md
