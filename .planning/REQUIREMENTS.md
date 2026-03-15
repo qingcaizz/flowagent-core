@@ -10,7 +10,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Core Engine
 
 - [x] **CORE-01**: 用户可通过 workflow.yaml 定义完整的多 Agent 工作流（agents、nodes、edges、settings）
-- [ ] **CORE-02**: 引擎按拓扑排序执行 DAG 节点，同层节点并行执行
+- [x] **CORE-02**: 引擎按拓扑排序执行 DAG 节点，同层节点并行执行
 - [ ] **CORE-03**: 条件边支持安全表达式评估（AST 白名单，非 eval），跳过不满足条件的节点
 - [x] **CORE-04**: SharedState 提供点号路径访问（state.step1.data），Agent 间通过 state 共享数据
 - [x] **CORE-05**: Pydantic v2 Schema 验证 workflow.yaml，非法配置给出清晰错误信息
@@ -105,7 +105,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | CORE-01 | Phase 1 | Complete |
-| CORE-02 | Phase 2 | Pending |
+| CORE-02 | Phase 2 | Complete |
 | CORE-03 | Phase 2 | Pending |
 | CORE-04 | Phase 1 | Complete |
 | CORE-05 | Phase 1 | Complete |
