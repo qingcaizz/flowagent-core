@@ -7,6 +7,7 @@ from flowagent.core.schema import (
     format_validation_error,
 )
 from flowagent.core.state import SharedState
+from flowagent.core.registry import AgentRegistry, registry, register_agent
 
 __all__ = [
     "WorkflowSchema",
@@ -14,4 +15,7 @@ __all__ = [
     "load_workflow",
     "format_validation_error",
     "SharedState",
+    "AgentRegistry",
+    "registry",
+    "register_agent",
 ]
