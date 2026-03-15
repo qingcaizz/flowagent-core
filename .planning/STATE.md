@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 ## Current Position
 
 Phase: 4 of 6 (nl-generation-cli) — IN PROGRESS
-Plan: 1 of 3 in current phase (completed: 01)
-Status: 04-01 complete — WorkflowGenerator: prompts + generator + error-feedback retry 验证通过
-Last activity: 2026-03-15 — Completed 04-01 (WorkflowGenerator: build_system_prompt + AsyncOpenAI + 3-attempt retry)
+Plan: 2 of 3 in current phase (completed: 01, 02)
+Status: 04-02 complete — scaffold_project: project skeleton generator with ruamel.yaml comments 验证通过
+Last activity: 2026-03-15 — Completed 04-02 (scaffold_project: workflow.yaml + prompts/*.j2 + config.yaml generation)
 
 Progress: [█████████░] 75%
 
@@ -44,6 +44,7 @@ Progress: [█████████░] 75%
 | Phase 03-heartbeat-memory-reflection P02 | 2 | 2 tasks | 3 files |
 | Phase 03-heartbeat-memory-reflection P03-03 | 3 | 2 tasks | 3 files |
 | Phase 04-nl-generation-cli P01 | 2 | 2 tasks | 3 files |
+| Phase 04-nl-generation-cli P02 | 3 | 1 task | 3 files |
 
 ## Accumulated Context
 
@@ -103,6 +104,10 @@ Recent decisions affecting current work:
 - [Phase 04-nl-generation-cli]: AsyncOpenAI client created per generate() call to avoid event loop binding
 - [Phase 04-nl-generation-cli]: few-shot YAML as plain string constants, not f-strings, to avoid Jinja2 double-escaping
 - [Phase 04-nl-generation-cli]: error-feedback retry: append (assistant raw, user error) pairs for LLM self-correction
+- [04-02]: scaffold_project raises FileExistsError if project_dir exists — no silent overwrite
+- [04-02]: Only agent=llm steps get .j2 template files; rule/notify agents have no prompt templates
+- [04-02]: model_dump(exclude_none=True, exclude_defaults=True) keeps workflow.yaml minimal
+- [04-02]: config.yaml uses ${OPENAI_API_KEY} placeholder string to signal env var usage
 
 ### Pending Todos
 
@@ -116,5 +121,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 04-01-PLAN.md (WorkflowGenerator: prompts + generator + error-feedback retry)
-Resume file: .planning/phases/04-nl-generation-cli/04-02-PLAN.md
+Stopped at: Completed 04-02-PLAN.md (scaffold_project: project skeleton generator)
+Resume file: .planning/phases/04-nl-generation-cli/04-03-PLAN.md
