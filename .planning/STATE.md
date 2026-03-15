@@ -9,12 +9,12 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 
 ## Current Position
 
-Phase: 4 of 6 (nl-generation-cli) — IN PROGRESS
-Plan: 2 of 3 in current phase (completed: 01, 02)
-Status: 04-02 complete — scaffold_project: project skeleton generator with ruamel.yaml comments 验证通过
-Last activity: 2026-03-15 — Completed 04-02 (scaffold_project: workflow.yaml + prompts/*.j2 + config.yaml generation)
+Phase: 4 of 6 (nl-generation-cli) — COMPLETE
+Plan: 3 of 3 in current phase (completed: 01, 02, 03)
+Status: 04-03 complete — Typer CLI new/run/validate 三命令，人工端到端验证通过
+Last activity: 2026-03-15 — Completed 04-03 (CLI: flowagent new/run/validate commands with Rich output)
 
-Progress: [█████████░] 75%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -45,6 +45,7 @@ Progress: [█████████░] 75%
 | Phase 03-heartbeat-memory-reflection P03-03 | 3 | 2 tasks | 3 files |
 | Phase 04-nl-generation-cli P01 | 2 | 2 tasks | 3 files |
 | Phase 04-nl-generation-cli P02 | 3 | 1 task | 3 files |
+| Phase 04-nl-generation-cli P03 | 15 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -108,6 +109,11 @@ Recent decisions affecting current work:
 - [04-02]: Only agent=llm steps get .j2 template files; rule/notify agents have no prompt templates
 - [04-02]: model_dump(exclude_none=True, exclude_defaults=True) keeps workflow.yaml minimal
 - [04-02]: config.yaml uses ${OPENAI_API_KEY} placeholder string to signal env var usage
+- [04-03]: Lazy import in CLI commands — WorkflowGenerator/DAGEngine imported inside command functions, not at module level, so --help doesn't trigger openai/asyncio initialization
+- [04-03]: DAGEngine receives str(workflow_path) — matches Phase 01 interface contract; engine.run() takes no args; result is summary dict
+- [04-03]: run command has no --input flag — DAGEngine manages inter-step data via SharedState; initial data handled by individual agents
+- [04-03]: WindowsSelectorEventLoopPolicy set at file top (after imports), not inside functions — ensures all asyncio.run() calls see correct policy
+- [04-03]: run command exits with code 1 when failed > 0 — enables CI/CD pipeline integration
 
 ### Pending Todos
 
@@ -121,5 +127,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 04-02-PLAN.md (scaffold_project: project skeleton generator)
-Resume file: .planning/phases/04-nl-generation-cli/04-03-PLAN.md
+Stopped at: Completed 04-03-PLAN.md (CLI: flowagent new/run/validate commands)
+Resume file: .planning/phases/05-xxx/05-01-PLAN.md
