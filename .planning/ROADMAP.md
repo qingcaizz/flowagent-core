@@ -99,13 +99,13 @@ Plans:
   1. `flowagent dev` 启动后修改 workflow.yaml，下次执行自动使用新配置，正在运行的工作流不中断
   2. 生成的 Mermaid 图准确反映 DAG 节点结构和执行路径（已执行节点有状态标注）
   3. anti-scam 迁移示例工作流可正常执行，验证框架端到端可用
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 05-01: hotreload/watcher.py — watchdog + ruamel.yaml + 200ms debounce + hash 去重
-- [ ] 05-02: observe/visualize.py — Mermaid DAG 生成（节点状态 + 执行路径着色）
-- [ ] 05-03: cli/dev.py — flowagent dev 命令（热加载 + 实时日志）
-- [ ] 05-04: examples/anti_scam/ — anti-scam 迁移验证示例
+- [ ] 05-01-PLAN.md — flowagent/hotreload/watcher.py：HotReloadConfig + FileWatcher（watchdog + ruamel.yaml + 200ms debounce + hash 去重）（HOT-01, HOT-02）
+- [ ] 05-02-PLAN.md — flowagent/observe/visualize.py：generate_mermaid() Mermaid DAG 生成（节点状态 + 执行路径着色）（OBS-03）
+- [ ] 05-03-PLAN.md — flowagent/cli/dev.py：flowagent dev 命令（热加载 + 实时日志）（CLI-04）
+- [ ] 05-04-PLAN.md — examples/anti_scam/：anti-scam 迁移验证示例 + Phase 5 人工验证 checkpoint
 
 ### Phase 6: 集成测试 + 发布
 **Goal**: 框架通过 E2E 测试覆盖核心路径，可通过 `pip install flowagent` 安装并运行示例
