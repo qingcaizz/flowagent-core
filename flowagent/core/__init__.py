@@ -6,10 +6,12 @@ from flowagent.core.schema import (
     load_workflow,
     format_validation_error,
 )
+from flowagent.core.state import SharedState
 
 __all__ = [
     "WorkflowSchema",
     "StepSchema",
     "load_workflow",
     "format_validation_error",
+    "SharedState",
 ]
