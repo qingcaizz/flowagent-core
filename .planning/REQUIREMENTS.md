@@ -19,8 +19,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Agents
 
 - [x] **AGNT-01**: BaseAgent 抽象类定义统一的 run(ctx) → AgentResult 接口
-- [ ] **AGNT-02**: LLMAgent 支持 OpenAI 兼容 API（含 Zhipu、DeepSeek 等国内模型，通过 base_url 覆盖）
-- [ ] **AGNT-03**: LLMAgent 支持 Jinja2 模板渲染 prompt，变量从 AgentContext 注入
+- [x] **AGNT-02**: LLMAgent 支持 OpenAI 兼容 API（含 Zhipu、DeepSeek 等国内模型，通过 base_url 覆盖）
+- [x] **AGNT-03**: LLMAgent 支持 Jinja2 模板渲染 prompt，变量从 AgentContext 注入
 - [ ] **AGNT-04**: RuleAgent 支持 JSON 规则匹配引擎
 - [ ] **AGNT-05**: NotifyAgent 支持 Webhook 通知
 - [ ] **AGNT-06**: ReflectorAgent 读取执行链路 → LLM 分析 → 更新 capabilities.md
@@ -64,9 +64,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Security
 
-- [ ] **SEC-01**: Jinja2 使用 SandboxedEnvironment，防止 SSTI 注入
+- [x] **SEC-01**: Jinja2 使用 SandboxedEnvironment，防止 SSTI 注入
 - [ ] **SEC-02**: 条件表达式 AST 白名单评估器，只允许比较/逻辑/属性访问操作
-- [ ] **SEC-03**: LLM 输出统一清洗管线（JSON 解析、think 标签剥离、格式修复）
+- [x] **SEC-03**: LLM 输出统一清洗管线（JSON 解析、think 标签剥离、格式修复）
 
 ## v2 Requirements
 
@@ -111,8 +111,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CORE-05 | Phase 1 | Complete |
 | CORE-06 | Phase 1 | Complete |
 | AGNT-01 | Phase 1 | Complete |
-| AGNT-02 | Phase 2 | Pending |
-| AGNT-03 | Phase 2 | Pending |
+| AGNT-02 | Phase 2 | Complete |
+| AGNT-03 | Phase 2 | Complete |
 | AGNT-04 | Phase 2 | Pending |
 | AGNT-05 | Phase 2 | Pending |
 | AGNT-06 | Phase 3 | Pending |
@@ -135,9 +135,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CLI-04 | Phase 5 | Pending |
 | HOT-01 | Phase 5 | Pending |
 | HOT-02 | Phase 5 | Pending |
-| SEC-01 | Phase 2 | Pending |
+| SEC-01 | Phase 2 | Complete |
 | SEC-02 | Phase 2 | Pending |
-| SEC-03 | Phase 2 | Pending |
+| SEC-03 | Phase 2 | Complete |
 
 **Coverage:**
 - v1 requirements: 34 total

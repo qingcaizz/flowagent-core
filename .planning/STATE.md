@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-03-15)
 
 **Core value:** 自然语言描述场景 → LLM 自动生成可执行的完整工作流配置
-**Current focus:** Phase 1 完成 — 骨架与引擎核心
+**Current focus:** Phase 2 进行中 — 内置 Agents + 条件评估
 
 ## Current Position
 
-Phase: 1 of 6 (骨架与引擎核心) — COMPLETED
-Plan: 4 of 4 in current phase
-Status: Phase 1 complete, ready for Phase 2
-Last activity: 2026-03-15 — Completed 01-04 (DAGEngine + hello_world 端到端验证)
+Phase: 2 of 6 (内置 Agents + 条件评估) — IN PROGRESS
+Plan: 2 of 5 in current phase
+Status: 02-02 complete — LLMAgent + security.py
+Last activity: 2026-03-15 — Completed 02-02 (LLMAgent + LLM output cleaning pipeline)
 
-Progress: [████░░░░░░] 20%
+Progress: [████░░░░░░] 27%
 
 ## Performance Metrics
 
@@ -35,6 +35,7 @@ Progress: [████░░░░░░] 20%
 
 *Updated after each plan completion*
 | Phase 01-skeleton-engine-core P04 | 2 | 2 tasks | 5 files |
+| Phase 02-builtin-agents-conditions P02 | 2 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -62,6 +63,10 @@ Recent decisions affecting current work:
 - [01-04]: kahn_sort 先将所有节点初始化为 in_degree=0，再累加，避免遗漏孤立节点
 - [01-04]: AgentResult.output 非 dict 时包装为 {'output': value}，保持 state.get_raw() 返回统一 dict 形状
 - [01-04]: input_data 截取 str[:200]，trace 记录可读不冗长
+- [02-02]: AsyncOpenAI client 在 run() 内创建，避免 event loop 绑定问题（跨 loop 复用）
+- [02-02]: SandboxedEnvironment 强制用于 prompt 渲染，阻断 workflow YAML 中的 SSTI 攻击
+- [02-02]: try_parse_json 返回 (result, error) 元组不抛出异常，安全消费 LLM 输出
+- [02-02]: security.py docstring 预声明 SEC-01/02 函数（is_safe_expr, safe_eval），保持模块说明完整性
 
 ### Pending Todos
 
@@ -75,5 +80,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-builtin-agents-conditions/02-CONTEXT.md
+Stopped at: Completed 02-02-PLAN.md (LLMAgent + security.py)
+Resume file: .planning/phases/02-builtin-agents-conditions/02-03-PLAN.md
