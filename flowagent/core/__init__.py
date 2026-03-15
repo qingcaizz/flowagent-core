@@ -8,6 +8,7 @@ from flowagent.core.schema import (
 )
 from flowagent.core.state import SharedState
 from flowagent.core.registry import AgentRegistry, registry, register_agent
+from flowagent.core.engine import DAGEngine, kahn_sort
 
 __all__ = [
     "WorkflowSchema",
@@ -18,4 +19,6 @@ __all__ = [
     "AgentRegistry",
     "registry",
     "register_agent",
+    "DAGEngine",
+    "kahn_sort",
 ]
