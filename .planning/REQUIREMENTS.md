@@ -23,7 +23,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **AGNT-03**: LLMAgent 支持 Jinja2 模板渲染 prompt，变量从 AgentContext 注入
 - [x] **AGNT-04**: RuleAgent 支持 JSON 规则匹配引擎
 - [x] **AGNT-05**: NotifyAgent 支持 Webhook 通知
-- [ ] **AGNT-06**: ReflectorAgent 读取执行链路 → LLM 分析 → 更新 capabilities.md
+- [x] **AGNT-06**: ReflectorAgent 读取执行链路 → LLM 分析 → 更新 capabilities.md
 
 ### Memory
 
@@ -115,7 +115,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AGNT-03 | Phase 2 | Complete |
 | AGNT-04 | Phase 2 | Complete |
 | AGNT-05 | Phase 2 | Complete |
-| AGNT-06 | Phase 3 | Pending |
+| AGNT-06 | Phase 3 | Complete |
 | MEM-01 | Phase 3 | Complete |
 | MEM-02 | Phase 3 | Complete |
 | MEM-03 | Phase 3 | Complete |

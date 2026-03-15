@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: 骨架与引擎核心** - 构建所有层的基础依赖：schema、SharedState、注册表、DAG 顺序执行引擎、Trace 可观测性 (completed 2026-03-15)
 - [x] **Phase 2: 内置 Agent + 条件分支** - 实现 LLMAgent、RuleAgent、NotifyAgent，完整 DAG 并行执行、条件边、安全层 (completed 2026-03-15)
-- [ ] **Phase 3: 心跳 + 记忆 + 自反思** - HeartbeatMonitor、FileMemoryStore、capabilities.md 管理、ReflectorAgent
+- [x] **Phase 3: 心跳 + 记忆 + 自反思** - HeartbeatMonitor、FileMemoryStore、capabilities.md 管理、ReflectorAgent (completed 2026-03-15)
 - [ ] **Phase 4: 自然语言生成 + CLI** - WorkflowGenerator（few-shot + Pydantic 验证）、CLI new/run/validate 命令
 - [ ] **Phase 5: 热加载 + 可视化 + 示例** - watchdog 热加载、Mermaid DAG 可视化、flowagent dev 模式、anti-scam 迁移示例
 - [ ] **Phase 6: 集成测试 + 发布** - E2E 测试套件、PyPI 打包准备、CI 配置
@@ -129,7 +129,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. 骨架与引擎核心 | 4/4 | Complete    | 2026-03-15 |
 | 2. 内置 Agent + 条件分支 | 5/5 | Complete    | 2026-03-15 |
-| 3. 心跳 + 记忆 + 自反思 | 2/3 | In Progress|  |
+| 3. 心跳 + 记忆 + 自反思 | 3/3 | Complete   | 2026-03-15 |
 | 4. 自然语言生成 + CLI | 0/3 | Not started | - |
 | 5. 热加载 + 可视化 + 示例 | 0/4 | Not started | - |
 | 6. 集成测试 + 发布 | 0/2 | Not started | - |
