@@ -39,9 +39,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Generate
 
-- [ ] **GEN-01**: 用户用自然语言描述业务场景，LLM 自动生成合法的 workflow.yaml
-- [ ] **GEN-02**: 生成器使用 few-shot 示例 + Pydantic Schema 描述引导 LLM 输出
-- [ ] **GEN-03**: 生成的 YAML 必须通过 Schema 验证，不合法时自动重试修复
+- [x] **GEN-01**: 用户用自然语言描述业务场景，LLM 自动生成合法的 workflow.yaml
+- [x] **GEN-02**: 生成器使用 few-shot 示例 + Pydantic Schema 描述引导 LLM 输出
+- [x] **GEN-03**: 生成的 YAML 必须通过 Schema 验证，不合法时自动重试修复
 - [ ] **GEN-04**: 同时生成 prompt 模板文件和 config 配置
 
 ### Observe
@@ -122,9 +122,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BEAT-01 | Phase 3 | Complete |
 | BEAT-02 | Phase 3 | Complete |
 | BEAT-03 | Phase 3 | Complete |
-| GEN-01 | Phase 4 | Pending |
-| GEN-02 | Phase 4 | Pending |
-| GEN-03 | Phase 4 | Pending |
+| GEN-01 | Phase 4 | Complete |
+| GEN-02 | Phase 4 | Complete |
+| GEN-03 | Phase 4 | Complete |
 | GEN-04 | Phase 4 | Pending |
 | OBS-01 | Phase 1 | Complete |
 | OBS-02 | Phase 1 | Complete |

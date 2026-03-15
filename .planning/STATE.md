@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-03-15)
 
 **Core value:** 自然语言描述场景 → LLM 自动生成可执行的完整工作流配置
-**Current focus:** Phase 3 进行中 — Heartbeat、Memory 与 Reflection
+**Current focus:** Phase 4 进行中 — NL Generation + CLI
 
 ## Current Position
 
-Phase: 3 of 6 (heartbeat-memory-reflection) — IN PROGRESS
-Plan: 3 of 4 in current phase (completed: 01, 02, 03)
-Status: 03-03 complete — ReflectorAgent + DAGEngine post-execution hook 验证通过
-Last activity: 2026-03-15 — Completed 03-03 (ReflectorAgent: run.jsonl read + LLM analysis + capabilities.md update)
+Phase: 4 of 6 (nl-generation-cli) — IN PROGRESS
+Plan: 1 of 3 in current phase (completed: 01)
+Status: 04-01 complete — WorkflowGenerator: prompts + generator + error-feedback retry 验证通过
+Last activity: 2026-03-15 — Completed 04-01 (WorkflowGenerator: build_system_prompt + AsyncOpenAI + 3-attempt retry)
 
 Progress: [█████████░] 75%
 
@@ -43,6 +43,7 @@ Progress: [█████████░] 75%
 | Phase 03-heartbeat-memory-reflection P01 | 5 | 2 tasks | 4 files |
 | Phase 03-heartbeat-memory-reflection P02 | 2 | 2 tasks | 3 files |
 | Phase 03-heartbeat-memory-reflection P03-03 | 3 | 2 tasks | 3 files |
+| Phase 04-nl-generation-cli P01 | 2 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -99,6 +100,9 @@ Recent decisions affecting current work:
 - [Phase 03-03]: ReflectorAgent not in workflow DAG — engine post-hook only (reflect: true), no user declaration needed
 - [Phase 03-03]: _run_reflector catches all exceptions (best-effort): reflection failure never propagates to main workflow
 - [Phase 03-03]: Local import of registry inside _run_reflector avoids circular dependency at module load
+- [Phase 04-nl-generation-cli]: AsyncOpenAI client created per generate() call to avoid event loop binding
+- [Phase 04-nl-generation-cli]: few-shot YAML as plain string constants, not f-strings, to avoid Jinja2 double-escaping
+- [Phase 04-nl-generation-cli]: error-feedback retry: append (assistant raw, user error) pairs for LLM self-correction
 
 ### Pending Todos
 
@@ -112,5 +116,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 03-03-PLAN.md (ReflectorAgent + DAGEngine post-execution hook)
-Resume file: .planning/phases/03-heartbeat-memory-reflection/03-04-PLAN.md
+Stopped at: Completed 04-01-PLAN.md (WorkflowGenerator: prompts + generator + error-feedback retry)
+Resume file: .planning/phases/04-nl-generation-cli/04-02-PLAN.md
