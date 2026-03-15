@@ -9,12 +9,12 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 
 ## Current Position
 
-Phase: 2 of 6 (内置 Agents + 条件评估) — IN PROGRESS
-Plan: 3 of 5 in current phase (completed: 01,02,04,03 — out-of-order, wave deps)
-Status: 02-03 complete — RuleAgent (JSON rule engine) + NotifyAgent (webhook)
-Last activity: 2026-03-15 — Completed 02-03 (RuleAgent + NotifyAgent, Phase 2 three agent types done)
+Phase: 2 of 6 (内置 Agents + 条件评估) — COMPLETE
+Plan: 5 of 5 in current phase (completed: 01,02,04,03,05 — all plans done)
+Status: 02-05 complete — Engine condition gate + SEC-01/02/03 end-to-end verified; Phase 2 complete
+Last activity: 2026-03-15 — Completed 02-05 (integration + SSTI tests, Phase 2 all 5 plans done)
 
-Progress: [████░░░░░░] 30%
+Progress: [████████░░] 40%
 
 ## Performance Metrics
 
@@ -39,6 +39,7 @@ Progress: [████░░░░░░] 30%
 | Phase 02-builtin-agents-conditions P02 | 2 | 2 tasks | 2 files |
 | Phase 02-builtin-agents-conditions P04 | 5 | 2 tasks | 3 files |
 | Phase 02-builtin-agents-conditions P03 | 5 | 2 tasks | 2 files |
+| Phase 02-builtin-agents-conditions P05 | 5 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,9 @@ Recent decisions affecting current work:
 - [Phase 02-03]: RuleAgent 直接调用 safe_eval（不经 condition.py），因为 condition.py 是无逻辑 thin wrapper
 - [Phase 02-03]: on_failure 默认 warn 遵循最小惊讶原则：通知失败不中断业务工作流
 - [Phase 02-03]: _render_payload 递归处理 dict/list/str，保持非字符串类型原样
+- [Phase 02-05]: condition=False returns (step_id, None, 0.0) — 匹配 dep-failed skip 模式，run() 统一处理
+- [Phase 02-05]: agents/__init__.py 保持 base-only — 避免 openai/jinja2 强制依赖
+- [Phase 02-05]: condition gate 在 semaphore acquire 前评估 — 条件 False 时不占用并发槽
 
 ### Pending Todos
 
@@ -94,5 +98,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 02-03-PLAN.md (RuleAgent + NotifyAgent)
-Resume file: .planning/phases/02-builtin-agents-conditions/02-05-PLAN.md
+Stopped at: Completed 02-05-PLAN.md (Engine integration + SSTI tests, Phase 2 DONE)
+Resume file: .planning/phases/03-yaml-hot-reload/ (Phase 3 next)
