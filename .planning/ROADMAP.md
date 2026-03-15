@@ -1,0 +1,136 @@
+# Roadmap: FlowAgent
+
+## Overview
+
+FlowAgent 从零到可发布 PyPI 包，分六个阶段交付。Phase 1 构建所有层依赖的骨架（schema、引擎、状态、注册表、Trace），Phase 2 在骨架上实现完整 Agent 类型和安全层，Phase 3 引入生产级可靠性特性（心跳、记忆、自反思），Phase 4 交付核心差异化价值（自然语言生成工作流 + CLI），Phase 5 完善开发者体验（热加载、Mermaid 可视化、dev 模式），Phase 6 通过集成测试和 PyPI 发布完成生产就绪打磨。
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: 骨架与引擎核心** - 构建所有层的基础依赖：schema、SharedState、注册表、DAG 顺序执行引擎、Trace 可观测性
+- [ ] **Phase 2: 内置 Agent + 条件分支** - 实现 LLMAgent、RuleAgent、NotifyAgent，完整 DAG 并行执行、条件边、安全层
+- [ ] **Phase 3: 心跳 + 记忆 + 自反思** - HeartbeatMonitor、FileMemoryStore、capabilities.md 管理、ReflectorAgent
+- [ ] **Phase 4: 自然语言生成 + CLI** - WorkflowGenerator（few-shot + Pydantic 验证）、CLI new/run/validate 命令
+- [ ] **Phase 5: 热加载 + 可视化 + 示例** - watchdog 热加载、Mermaid DAG 可视化、flowagent dev 模式、anti-scam 迁移示例
+- [ ] **Phase 6: 集成测试 + 发布** - E2E 测试套件、PyPI 打包准备、CI 配置
+
+## Phase Details
+
+### Phase 1: 骨架与引擎核心
+**Goal**: 开发者可用 workflow.yaml 定义工作流并按 DAG 顺序执行，执行结果通过 stepN.json 可观测
+**Depends on**: Nothing (first phase)
+**Requirements**: CORE-01, CORE-04, CORE-05, CORE-06, AGNT-01, OBS-01, OBS-02
+**Success Criteria** (what must be TRUE):
+  1. 用户可编写 workflow.yaml，引擎解析并按节点依赖顺序执行，输出每步结果
+  2. SharedState 在节点间正确传递数据，`state.step1.data` 点号路径访问返回期望值
+  3. 非法 workflow.yaml（缺字段、类型错误）被 Pydantic 拦截并给出清晰错误信息
+  4. BaseAgent 的 run() 接口统一，mock agent 可通过注册表注册并被引擎调用
+  5. 每步执行后生成 stepN.json 和 JSONL 运行记录，包含输入、输出、耗时、状态
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: schema.py — Pydantic v2 workflow.yaml 完整 Schema 定义
+- [ ] 01-02: state.py + registry.py — SharedState（asyncio.Lock 并发安全）+ 注册表（装饰器 + importlib）
+- [ ] 01-03: engine.py — DAG Kahn 拓扑解析 + 顺序执行（并行在 Phase 2 完整实现）
+- [ ] 01-04: agents/base.py — BaseAgent 抽象类 + parse_output() 清洗管线
+- [ ] 01-05: observe/trace.py — stepN.json + JSONL Trace 写入
+
+### Phase 2: 内置 Agent + 条件分支
+**Goal**: 用户可在工作流中使用 LLM、规则引擎、Webhook 通知节点，同层节点并行执行，条件边安全路由
+**Depends on**: Phase 1
+**Requirements**: CORE-02, CORE-03, AGNT-02, AGNT-03, AGNT-04, AGNT-05, SEC-01, SEC-02, SEC-03
+**Success Criteria** (what must be TRUE):
+  1. LLMAgent 调用 OpenAI 兼容 API（含 Zhipu、DeepSeek），Jinja2 模板 prompt 注入 context 变量正确渲染
+  2. 同层 DAG 节点并发执行（`asyncio.gather`），执行时间明显小于串行
+  3. 条件边表达式（AST 白名单）正确路由，满足条件的分支执行，不满足的跳过
+  4. RuleAgent JSON 规则匹配、NotifyAgent Webhook 通知均可独立完成任务
+  5. Jinja2 使用 SandboxedEnvironment，注入恶意模板字符串不产生代码执行；LLM 输出经清洗管线去除 think 标签和 markdown fence
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: engine.py 并行扩展 — Kahn 算法分层 + `asyncio.gather` 同层并发 + 生命周期钩子
+- [ ] 02-02: agents/llm_agent.py — AsyncOpenAI + Jinja2 SandboxedEnvironment + tenacity 重试
+- [ ] 02-03: agents/rule_agent.py + notify_agent.py — JSON 规则引擎 + Webhook 通知
+- [ ] 02-04: core/condition.py — AST 白名单条件评估器（比较/逻辑/属性访问）
+- [ ] 02-05: core/security.py — SEC-01/02/03 安全层统一测试验证
+
+### Phase 3: 心跳 + 记忆 + 自反思
+**Goal**: 工作流运行时有存活监控，执行历史可长期保存并按关键词检索，ReflectorAgent 自动分析链路并更新 capabilities
+**Depends on**: Phase 2
+**Requirements**: BEAT-01, BEAT-02, BEAT-03, MEM-01, MEM-02, MEM-03, AGNT-06
+**Success Criteria** (what must be TRUE):
+  1. Agent 超时时心跳监控自动触发告警日志，超时策略（继续/中止）可配置
+  2. 心跳状态可通过 CLI 查询，展示当前各节点存活状态
+  3. FileMemoryStore 跨运行读写记忆，不同 workflow 实例的记忆互相隔离
+  4. capabilities.md 按关键词检索返回相关条目，ReflectorAgent 运行后更新 capabilities 内容
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: heartbeat/monitor.py — asyncio 协程心跳 + 超时回调 + CLI 查询 API
+- [ ] 03-02: memory/store.py — FileMemoryStore 读写搜索 + capabilities.md 管理器
+- [ ] 03-03: agents/reflector_agent.py — 链路读取 → LLM 分析 → capabilities 原子写入
+
+### Phase 4: 自然语言生成 + CLI
+**Goal**: 用户用自然语言描述业务场景，CLI 引导生成合法 workflow.yaml；`flowagent run/validate/new` 命令可用
+**Depends on**: Phase 1（schema 必须稳定）
+**Requirements**: GEN-01, GEN-02, GEN-03, GEN-04, CLI-01, CLI-02, CLI-03
+**Success Criteria** (what must be TRUE):
+  1. 用户输入自然语言描述，生成器输出的 workflow.yaml 通过 Pydantic schema 验证
+  2. 生成失败（schema 不合法）时自动重试修复，最终给出可执行配置或明确失败原因
+  3. 同时生成配套的 prompt 模板文件和 config 配置，形成完整项目骨架
+  4. `flowagent new` 交互引导创建工作流项目，`flowagent run` 执行，`flowagent validate` 校验
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: generate/generator.py — WorkflowGenerator（few-shot + schema 约束 + Pydantic 验证 + 自动重试）
+- [ ] 04-02: generate/templates/ — Jinja2 few-shot 模板库（sequential / parallel / conditional）
+- [ ] 04-03: cli/main.py — Typer CLI new/run/validate 命令 + Rich 交互
+
+### Phase 5: 热加载 + 可视化 + 示例
+**Goal**: `flowagent dev` 模式下修改 YAML 实时生效；Mermaid 图展示 DAG 结构；anti-scam 示例验证框架真实可用
+**Depends on**: Phase 4
+**Requirements**: HOT-01, HOT-02, OBS-03, CLI-04
+**Success Criteria** (what must be TRUE):
+  1. `flowagent dev` 启动后修改 workflow.yaml，下次执行自动使用新配置，正在运行的工作流不中断
+  2. 生成的 Mermaid 图准确反映 DAG 节点结构和执行路径（已执行节点有状态标注）
+  3. anti-scam 迁移示例工作流可正常执行，验证框架端到端可用
+**Plans**: TBD
+
+Plans:
+- [ ] 05-01: hotreload/watcher.py — watchdog + ruamel.yaml + 200ms debounce + hash 去重
+- [ ] 05-02: observe/visualize.py — Mermaid DAG 生成（节点状态 + 执行路径着色）
+- [ ] 05-03: cli/dev.py — flowagent dev 命令（热加载 + 实时日志）
+- [ ] 05-04: examples/anti_scam/ — anti-scam 迁移验证示例
+
+### Phase 6: 集成测试 + 发布
+**Goal**: 框架通过 E2E 测试覆盖核心路径，可通过 `pip install flowagent` 安装并运行示例
+**Depends on**: Phase 5
+**Requirements**: (无新增 v1 需求，覆盖质量和发布准备)
+**Success Criteria** (what must be TRUE):
+  1. E2E 测试覆盖：顺序执行、并行执行、条件分支、自然语言生成四条核心路径
+  2. `pip install flowagent` 安装后 `flowagent --help` 可用，`flowagent run examples/` 成功执行
+  3. CI 通过（lint + type check + tests），PyPI 包元数据完整（README、license、classifiers）
+**Plans**: TBD
+
+Plans:
+- [ ] 06-01: tests/e2e/ — 核心路径 E2E 测试套件（pytest + asyncio）
+- [ ] 06-02: pyproject.toml + CI — PyPI 打包配置 + GitHub Actions CI
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. 骨架与引擎核心 | 0/5 | Not started | - |
+| 2. 内置 Agent + 条件分支 | 0/5 | Not started | - |
+| 3. 心跳 + 记忆 + 自反思 | 0/3 | Not started | - |
+| 4. 自然语言生成 + CLI | 0/3 | Not started | - |
+| 5. 热加载 + 可视化 + 示例 | 0/4 | Not started | - |
+| 6. 集成测试 + 发布 | 0/2 | Not started | - |
