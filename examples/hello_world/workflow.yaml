@@ -1,0 +1,20 @@
+name: hello_world
+version: "1.0"
+
+steps:
+  - id: greet
+    agent: echo
+    config:
+      message: "Hello from FlowAgent!"
+
+  - id: process
+    agent: echo
+    depends_on: [greet]
+    config:
+      message: "Processing greet result..."
+
+  - id: summarize
+    agent: echo
+    depends_on: [process]
+    config:
+      message: "All done!"
