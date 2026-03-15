@@ -10,27 +10,27 @@ See: .planning/PROJECT.md (updated 2026-03-15)
 ## Current Position
 
 Phase: 1 of 6 (骨架与引擎核心)
-Plan: 1 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-03-15 — Completed 01-01 (project skeleton + type system)
+Last activity: 2026-03-15 — Completed 01-03 (TraceWriter observability module)
 
-Progress: [█░░░░░░░░░] 4%
+Progress: [██░░░░░░░░] 12%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 2 min
-- Total execution time: 0.03 hours
+- Total plans completed: 2
+- Average duration: 1.5 min
+- Total execution time: 0.05 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-skeleton-engine-core | 1 | 2 min | 2 min |
+| 01-skeleton-engine-core | 2 | 3 min | 1.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (2 min)
+- Last 5 plans: 01-01 (2 min), 01-03 (1 min)
 - Trend: -
 
 *Updated after each plan completion*
@@ -52,6 +52,8 @@ Recent decisions affecting current work:
 - [01-01]: schema_version 字段预留于 WorkflowSchema（默认 "1"），满足迁移器接口需求
 - [01-01]: TYPE_CHECKING guard 避免 agents/base.py 与 core/state.py 的循环导入
 - [01-01]: load_workflow 抛出 ValueError（包含格式化消息）而非直接透传 ValidationError
+- [01-03]: secrets.token_hex(2) 4位hex后缀解决同秒运行目录冲突，避免UUID冗长
+- [01-03]: write_summary 在 run.jsonl 追加 type='summary' 鉴别符，使 JSONL 成为自包含审计轨迹
 
 ### Pending Todos
 
@@ -65,5 +67,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-15
-Stopped at: Completed 01-01-PLAN.md (project skeleton + Pydantic v2 schema + BaseAgent)
-Resume file: .planning/phases/01-skeleton-engine-core/01-02-PLAN.md
+Stopped at: Completed 01-03-PLAN.md (TraceWriter observability: stepN.json + JSONL)
+Resume file: .planning/phases/01-skeleton-engine-core/01-04-PLAN.md

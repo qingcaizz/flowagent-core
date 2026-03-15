@@ -46,8 +46,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Observe
 
-- [ ] **OBS-01**: 每步执行后写入 stepN.json（含输入、输出、耗时、状态）
-- [ ] **OBS-02**: 整个工作流运行记录写入 JSONL 格式日志
+- [x] **OBS-01**: 每步执行后写入 stepN.json（含输入、输出、耗时、状态）
+- [x] **OBS-02**: 整个工作流运行记录写入 JSONL 格式日志
 - [ ] **OBS-03**: Mermaid DAG 可视化生成（只读，展示节点状态和执行路径）
 
 ### CLI
@@ -126,8 +126,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GEN-02 | Phase 4 | Pending |
 | GEN-03 | Phase 4 | Pending |
 | GEN-04 | Phase 4 | Pending |
-| OBS-01 | Phase 1 | Pending |
-| OBS-02 | Phase 1 | Pending |
+| OBS-01 | Phase 1 | Complete |
+| OBS-02 | Phase 1 | Complete |
 | OBS-03 | Phase 5 | Pending |
 | CLI-01 | Phase 4 | Pending |
 | CLI-02 | Phase 4 | Pending |
