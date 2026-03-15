@@ -11,6 +11,7 @@ Provides:
 from __future__ import annotations
 
 import asyncio
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ from rich.console import Console
 
 from flowagent.agents.base import AgentContext, AgentResult
 from flowagent.core.condition import evaluate_condition
+from flowagent.core.heartbeat import HeartbeatMonitor
 from flowagent.core.registry import registry
 from flowagent.core.schema import StepSchema, WorkflowSchema, load_workflow
 from flowagent.core.state import SharedState
@@ -216,11 +218,14 @@ class DAGEngine:
         tracer = TraceWriter(run_dir)
         # Semaphore is created per run to avoid cross-run state leakage.
         sem = asyncio.Semaphore(workflow.max_concurrency)
+        # HeartbeatMonitor tracks per-node status in memory.
+        monitor = HeartbeatMonitor(str(run_dir))
 
         # ── 5. Execute layers ─────────────────────────────────────────────────
         succeeded = 0
         failed = 0
         skipped_count = 0
+        timed_out_count = 0
         failed_nodes: set[str] = set()   # nodes that raised an exception
         skipped_nodes: set[str] = set()  # nodes marked as skipped
         layer_failed = False             # True after any layer contains a failure
@@ -256,6 +261,8 @@ class DAGEngine:
                 sem=sem,
                 skipped_nodes=skipped_nodes,
                 step_index_start=step_index,
+                workflow=workflow,
+                monitor=monitor,
             )
 
             # Process results: each entry is (step_id, AgentResult | Exception, elapsed).
@@ -285,6 +292,45 @@ class DAGEngine:
                     console.print(
                         f"[red]FAILED  [/red] {step_id}  [dim]({elapsed:.3f}s)[/dim]"
                     )
+                elif (
+                    isinstance(result_or_exc, AgentResult)
+                    and result_or_exc.status == "timeout"
+                ):
+                    # Step timed out — apply on_timeout policy.
+                    on_timeout = workflow.on_timeout
+                    console.print(
+                        f"[bold red]TIMEOUT [/bold red] {step_id}  "
+                        f"[dim]({elapsed:.3f}s, policy={on_timeout})[/dim]",
+                        file=sys.stderr,
+                    )
+                    # Write heartbeat_timeout record to run.jsonl.
+                    await tracer.write_heartbeat_timeout(
+                        step_id=step_id,
+                        elapsed_seconds=elapsed,
+                        timeout_seconds=result_or_exc.metadata.get("timeout_seconds", 0),
+                        on_timeout=on_timeout,
+                    )
+                    # Write step record with timeout status.
+                    await tracer.write_step(
+                        step_index=step_index,
+                        step_id=step_id,
+                        input_data={},
+                        result=result_or_exc,
+                        elapsed_seconds=elapsed,
+                    )
+                    timed_out_count += 1
+                    if on_timeout == "abort":
+                        failed_nodes.add(step_id)
+                        skipped_nodes.add(step_id)
+                        failed += 1
+                        layer_has_failure = True
+                    elif on_timeout == "skip":
+                        # Dependent steps will be skipped; others continue.
+                        skipped_nodes.add(step_id)
+                        skipped_count += 1
+                    else:  # "continue"
+                        # Workflow continues uninterrupted; count as succeeded.
+                        succeeded += 1
                 elif result_or_exc is None:
                     # Step was skipped inside _run_one (dep-failed propagation).
                     skipped_nodes.add(step_id)
@@ -322,6 +368,7 @@ class DAGEngine:
         # ── 6. Write run summary ─────────────────────────────────────────────
         total_steps = sum(len(layer) for layer in layers)
         total_elapsed = time.perf_counter() - run_start
+        monitor_status = monitor.get_status()
         await tracer.write_summary(
             workflow_name=workflow.name,
             total_steps=total_steps,
@@ -329,6 +376,7 @@ class DAGEngine:
             failed=failed,
             skipped=skipped_count,
             total_elapsed=total_elapsed,
+            timed_out=monitor_status["timed_out"],
         )
 
         # ── 7. Display Rich run summary ──────────────────────────────────────
@@ -339,6 +387,7 @@ class DAGEngine:
             f"  [green]Succeeded[/green]: {succeeded}\n"
             f"  [red]Failed   [/red]: {failed}\n"
             f"  [yellow]Skipped  [/yellow]: {skipped_count}\n"
+            f"  [bold yellow]Timed out[/bold yellow]: {monitor_status['timed_out']}\n"
             f"  Elapsed  : {total_elapsed:.3f}s\n"
             f"  Traces   : {run_dir}"
         )
@@ -348,6 +397,7 @@ class DAGEngine:
             "succeeded": succeeded,
             "failed": failed,
             "skipped": skipped_count,
+            "timed_out": monitor_status["timed_out"],
             "total_steps": total_steps,
             "total_elapsed": round(total_elapsed, 4),
             "run_dir": str(run_dir),
@@ -363,6 +413,8 @@ class DAGEngine:
         sem: asyncio.Semaphore,
         skipped_nodes: set[str],
         step_index_start: int,
+        workflow: WorkflowSchema,
+        monitor: HeartbeatMonitor,
     ) -> list[tuple[str, AgentResult | BaseException | None, float]]:
         """Run all nodes in a single DAG layer concurrently.
 
@@ -379,6 +431,8 @@ class DAGEngine:
             sem:              Per-run concurrency semaphore.
             skipped_nodes:    Set of already-skipped/failed step ids.
             step_index_start: Global step index offset for this layer.
+            workflow:         Validated WorkflowSchema (provides default_timeout, on_timeout).
+            monitor:          HeartbeatMonitor to push on_start/on_complete events.
 
         Returns:
             List of (step_id, result_or_exception_or_None, elapsed) tuples,
@@ -416,24 +470,48 @@ class DAGEngine:
                     console.print(f"[yellow]SKIPPED[/yellow]  {step_id}  [dim](condition=False)[/dim]")
                     return step_id, None, 0.0
 
+            # Notify monitor that this step is starting.
+            await monitor.on_start(step_id)
+
             # Acquire semaphore before running the agent.
+            # timeout_secs is initialised before the try block so that it is
+            # accessible in the asyncio.TimeoutError handler even if the
+            # exception is raised inside wait_for.
+            timeout_secs: float | None = step.config.get("timeout") or workflow.default_timeout
             async with sem:
-                input_data = self._collect_input_data(step, state)
-                agent_cls = registry.get(step.agent)
-                agent = agent_cls()
-                ctx = AgentContext(
-                    step_id=step_id,
-                    config=step.config,
-                    state=state,
-                    workflow_dir=workflow_dir,
-                )
                 t0 = time.perf_counter()
                 try:
-                    result: AgentResult = await agent.run(ctx)
+                    input_data = self._collect_input_data(step, state)
+                    agent_cls = registry.get(step.agent)
+                    agent = agent_cls()
+                    ctx = AgentContext(
+                        step_id=step_id,
+                        config=step.config,
+                        state=state,
+                        workflow_dir=workflow_dir,
+                    )
+                    if timeout_secs is not None:
+                        result: AgentResult = await asyncio.wait_for(
+                            agent.run(ctx), timeout=timeout_secs
+                        )
+                    else:
+                        result = await agent.run(ctx)
                     elapsed = time.perf_counter() - t0
+                    await monitor.on_complete(step_id, "success", elapsed)
                     return step_id, result, elapsed
+                except asyncio.TimeoutError:
+                    elapsed = time.perf_counter() - t0
+                    timeout_result = AgentResult(
+                        output=None,
+                        status="timeout",
+                        error=f"Step '{step_id}' timed out after {timeout_secs}s",
+                        metadata={"timeout_seconds": timeout_secs},
+                    )
+                    await monitor.on_complete(step_id, "timeout", elapsed)
+                    return step_id, timeout_result, elapsed
                 except Exception as exc:
                     elapsed = time.perf_counter() - t0
+                    await monitor.on_complete(step_id, "failed", elapsed)
                     console.print_exception(show_locals=False)
                     return step_id, exc, elapsed
 

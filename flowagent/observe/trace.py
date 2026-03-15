@@ -126,6 +126,36 @@ class TraceWriter:
         async with aiofiles.open(self.jsonl_path, "a", encoding="utf-8") as fh:
             await fh.write(self._dumps(record) + "\n")
 
+    async def write_heartbeat_timeout(
+        self,
+        step_id: str,
+        elapsed_seconds: float,
+        timeout_seconds: float,
+        on_timeout: str,
+    ) -> None:
+        """Append a heartbeat_timeout record to ``run.jsonl``.
+
+        Called by DAGEngine when a step exceeds its configured timeout.
+        The record can be used by observability tools to detect slow steps
+        and audit which timeout policy was applied.
+
+        Args:
+            step_id:         The step that timed out.
+            elapsed_seconds: Actual elapsed time when the timeout was triggered.
+            timeout_seconds: The configured timeout threshold.
+            on_timeout:      The timeout policy that was applied ("abort"/"skip"/"continue").
+        """
+        record = {
+            "type": "heartbeat_timeout",
+            "step_id": step_id,
+            "timeout_seconds": timeout_seconds,
+            "elapsed_seconds": round(elapsed_seconds, 4),
+            "on_timeout": on_timeout,
+            "timestamp": time.time(),
+        }
+        async with aiofiles.open(self.jsonl_path, "a", encoding="utf-8") as fh:
+            await fh.write(self._dumps(record) + "\n")
+
     async def write_summary(
         self,
         workflow_name: str,
@@ -134,6 +164,7 @@ class TraceWriter:
         failed: int,
         skipped: int,
         total_elapsed: float,
+        timed_out: int = 0,
     ) -> None:
         """Write a workflow-level summary to ``summary.json`` and ``run.jsonl``.
 
@@ -147,6 +178,7 @@ class TraceWriter:
             failed:         Number of steps with ``status == "failed"``.
             skipped:        Number of steps with ``status == "skipped"``.
             total_elapsed:  Total wall-clock seconds for the entire run.
+            timed_out:      Number of steps that timed out (default: 0).
         """
         record: dict[str, Any] = {
             "type": "summary",
@@ -155,6 +187,7 @@ class TraceWriter:
             "succeeded": succeeded,
             "failed": failed,
             "skipped": skipped,
+            "timed_out": timed_out,
             "total_elapsed": round(total_elapsed, 4),
             "timestamp": time.time(),
         }
