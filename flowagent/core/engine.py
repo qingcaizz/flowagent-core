@@ -1,12 +1,16 @@
-"""DAGEngine — Kahn topological sort + sequential execution + fail-fast strategy.
+"""DAGEngine — Kahn topological sort + layered parallel execution + fail-fast strategy.
 
 Provides:
-    kahn_sort   — Kahn BFS topological sort returning an ordered list of step ids
-    DAGEngine   — async workflow executor integrating schema, state, registry, trace
+    kahn_sort       — Kahn BFS topological sort returning an ordered list of step ids
+                      (retained for backward compatibility)
+    get_dag_layers  — Kahn BFS returning list[list[str]] where each inner list is a
+                      topological layer whose nodes can execute concurrently
+    DAGEngine       — async workflow executor with per-layer asyncio.gather parallelism
 """
 
 from __future__ import annotations
 
+import asyncio
 import time
 from pathlib import Path
 from typing import Any
@@ -15,7 +19,7 @@ from rich.console import Console
 
 from flowagent.agents.base import AgentContext, AgentResult
 from flowagent.core.registry import registry
-from flowagent.core.schema import StepSchema, load_workflow
+from flowagent.core.schema import StepSchema, WorkflowSchema, load_workflow
 from flowagent.core.state import SharedState
 from flowagent.observe.trace import TraceWriter, create_run_dir
 
@@ -29,6 +33,8 @@ def kahn_sort(steps: list[StepSchema]) -> list[str]:
     that have no dependencies), then increments for each declared dependency.
     This avoids the pitfall of omitting isolated nodes that happen to appear
     only on the right-hand side of a depends_on declaration.
+
+    Retained for backward compatibility — DAGEngine.run() now uses get_dag_layers.
 
     Args:
         steps: List of StepSchema objects from a validated WorkflowSchema.
@@ -77,14 +83,93 @@ def kahn_sort(steps: list[StepSchema]) -> list[str]:
     return order
 
 
+def get_dag_layers(steps: list[StepSchema]) -> list[list[str]]:
+    """Topologically sort workflow steps into concurrent execution layers.
+
+    Uses Kahn's BFS algorithm but groups nodes that share the same topological
+    depth into a single layer.  All nodes within a layer have no dependency on
+    each other and can therefore run concurrently.
+
+    The algorithm:
+      1. Initialise every node's in_degree to 0.
+      2. Increment in_degree for each declared dependency.
+      3. Start BFS from all zero-in_degree nodes (first layer).
+      4. After processing each layer, collect all newly-zero nodes as the next layer.
+
+    Args:
+        steps: List of StepSchema objects from a validated WorkflowSchema.
+
+    Returns:
+        A list of layers, where each layer is a sorted list of step ids that
+        can be executed concurrently.  Example for a→c, b→c DAG:
+        [["a", "b"], ["c"]]
+
+    Raises:
+        ValueError: If the dependency graph contains a cycle.
+    """
+    in_degree: dict[str, int] = {s.id: 0 for s in steps}
+    children: dict[str, list[str]] = {s.id: [] for s in steps}
+
+    for step in steps:
+        for dep in step.depends_on:
+            in_degree[step.id] += 1
+            children[dep].append(step.id)
+
+    # Seed the first layer with all zero-in_degree nodes.
+    current_layer: list[str] = sorted(
+        sid for sid, deg in in_degree.items() if deg == 0
+    )
+    layers: list[list[str]] = []
+    total_processed = 0
+
+    while current_layer:
+        layers.append(current_layer)
+        total_processed += len(current_layer)
+        next_layer: list[str] = []
+        for node in current_layer:
+            for child in children[node]:
+                in_degree[child] -= 1
+                if in_degree[child] == 0:
+                    next_layer.append(child)
+        current_layer = sorted(next_layer)
+
+    if total_processed != len(steps):
+        cycle_nodes = sorted(sid for sid, deg in in_degree.items() if deg > 0)
+        raise ValueError(
+            f"workflow.yaml 存在循环依赖: {cycle_nodes}"
+        )
+
+    return layers
+
+
+def _evaluate_condition(expr: str, state: SharedState) -> bool:
+    """Placeholder for condition expression evaluation.
+
+    This interface is reserved for the 02-04 ConditionEvaluator plan.
+    Raises NotImplementedError until the evaluator is implemented.
+
+    Args:
+        expr:  The condition expression string from StepSchema.condition.
+        state: The current SharedState instance.
+
+    Raises:
+        NotImplementedError: Always, until 02-04 implements evaluation.
+    """
+    raise NotImplementedError(
+        f"Condition evaluation not yet implemented (expr={expr!r}). "
+        "Will be implemented in plan 02-04."
+    )
+
+
 class DAGEngine:
     """Executes a workflow defined by a YAML file as a directed acyclic graph.
 
     Responsibilities:
       - Load and validate the workflow schema via ``load_workflow``.
-      - Topologically sort steps with :func:`kahn_sort`.
-      - Execute each step in order, passing a shared state between steps.
-      - Apply fail-fast: if any step fails, remaining steps are skipped.
+      - Compute per-layer topological order with :func:`get_dag_layers`.
+      - Execute each layer concurrently via asyncio.gather (wait-all semantics).
+      - Limit concurrent steps via asyncio.Semaphore(workflow.max_concurrency).
+      - Apply fail-fast: if any step in a layer fails, all subsequent layers skip.
       - Write per-step ``stepN.json`` files and a ``run.jsonl`` trace via
         :class:`~flowagent.observe.trace.TraceWriter`.
       - Display colour-coded status lines (Rich) and a run summary.
@@ -99,6 +184,14 @@ class DAGEngine:
     async def run(self) -> dict[str, Any]:
         """Execute the workflow end-to-end and return an execution summary dict.
 
+        Execution model:
+          - Steps are grouped into topological layers by get_dag_layers.
+          - All steps in the same layer are launched concurrently with asyncio.gather.
+          - A per-run asyncio.Semaphore(workflow.max_concurrency) limits parallelism.
+          - If any step in a layer fails, all steps in subsequent layers are skipped.
+          - gather uses return_exceptions=True (wait-all): the full layer finishes
+            before failure propagation is checked.
+
         Returns:
             A dict with keys: workflow_name, succeeded, failed, skipped,
             total_steps, total_elapsed, run_dir.
@@ -112,115 +205,124 @@ class DAGEngine:
         # ── 2. Create isolated run directory ────────────────────────────────
         run_dir = create_run_dir(workflow.name, workflow_dir)
 
-        # ── 3. Topological sort ──────────────────────────────────────────────
-        execution_order = kahn_sort(workflow.steps)
+        # ── 3. Compute layered execution order ───────────────────────────────
+        layers = get_dag_layers(workflow.steps)
         step_map = {s.id: s for s in workflow.steps}
 
-        # ── 4. Set up shared state and trace writer ──────────────────────────
+        # ── 4. Set up shared state, trace writer and concurrency semaphore ───
         state = SharedState()
         tracer = TraceWriter(run_dir)
+        # Semaphore is created per run to avoid cross-run state leakage.
+        sem = asyncio.Semaphore(workflow.max_concurrency)
 
-        # ── 5. Execute steps ─────────────────────────────────────────────────
+        # ── 5. Execute layers ─────────────────────────────────────────────────
         succeeded = 0
         failed = 0
         skipped_count = 0
-        skipped: set[str] = set()
-        failed_flag = False
+        failed_nodes: set[str] = set()   # nodes that raised an exception
+        skipped_nodes: set[str] = set()  # nodes marked as skipped
+        layer_failed = False             # True after any layer contains a failure
 
-        for step_index, step_id in enumerate(execution_order):
-            step = step_map[step_id]
+        # Global step index for trace continuity across layers.
+        step_index = 0
 
-            # Check if any dependency was skipped → skip this node too (fail-fast propagation).
-            dep_skipped = any(dep in skipped for dep in step.depends_on)
-
-            if failed_flag or dep_skipped:
-                # Mark as skipped — write a minimal trace entry.
-                skip_result = AgentResult(output=None, status="skipped")
-                await tracer.write_step(
-                    step_index=step_index,
-                    step_id=step_id,
-                    input_data={},
-                    result=skip_result,
-                    elapsed_seconds=0.0,
-                )
-                skipped.add(step_id)
-                skipped_count += 1
-                console.print(
-                    f"[yellow]SKIPPED[/yellow]  {step_id}"
-                )
+        for layer in layers:
+            if layer_failed:
+                # Skip all nodes in this layer and every subsequent layer.
+                for step_id in layer:
+                    skip_result = AgentResult(output=None, status="skipped")
+                    await tracer.write_step(
+                        step_index=step_index,
+                        step_id=step_id,
+                        input_data={},
+                        result=skip_result,
+                        elapsed_seconds=0.0,
+                    )
+                    skipped_nodes.add(step_id)
+                    skipped_count += 1
+                    step_index += 1
+                    console.print(f"[yellow]SKIPPED[/yellow]  {step_id}")
                 continue
 
-            # ── Collect upstream outputs as input_data ───────────────────────
-            input_data: dict[str, Any] = {}
-            for dep in step.depends_on:
-                raw = state.get_raw(dep)
-                if raw is not None:
-                    # Summarise to first 200 chars to keep traces readable.
-                    summary = str(raw)[:200]
-                    input_data[dep] = summary
-
-            # ── Instantiate and run agent ─────────────────────────────────────
-            agent_cls = registry.get(step.agent)
-            agent = agent_cls()
-            ctx = AgentContext(
-                step_id=step_id,
-                config=step.config,
+            # Run all nodes in this layer concurrently.
+            results = await self._run_layer(
+                layer=layer,
+                step_map=step_map,
                 state=state,
+                tracer=tracer,
                 workflow_dir=workflow_dir,
+                sem=sem,
+                skipped_nodes=skipped_nodes,
+                step_index_start=step_index,
             )
 
-            step_start = time.perf_counter()
-            try:
-                result: AgentResult = await agent.run(ctx)
-                elapsed = time.perf_counter() - step_start
+            # Process results: each entry is (step_id, AgentResult | Exception, elapsed).
+            layer_has_failure = False
+            # Collect successful outputs to write after the gather (avoid race).
+            pending_writes: list[tuple[str, Any]] = []
 
-                # Update shared state with the step's output.
-                if result.output is not None:
-                    await state.set(step_id, result.output if isinstance(result.output, dict) else {"output": result.output})
+            for step_id, result_or_exc, elapsed in results:
+                if isinstance(result_or_exc, BaseException):
+                    # Step raised — record as failed.
+                    error_result = AgentResult(
+                        output=None,
+                        status="failed",
+                        error=f"Step '{step_id}' raised an exception: {result_or_exc!r}",
+                    )
+                    await tracer.write_step(
+                        step_index=step_index,
+                        step_id=step_id,
+                        input_data={},
+                        result=error_result,
+                        elapsed_seconds=elapsed,
+                    )
+                    failed_nodes.add(step_id)
+                    skipped_nodes.add(step_id)  # treat failed as "done but failed"
+                    failed += 1
+                    layer_has_failure = True
+                    console.print(
+                        f"[red]FAILED  [/red] {step_id}  [dim]({elapsed:.3f}s)[/dim]"
+                    )
+                elif result_or_exc is None:
+                    # Step was skipped inside _run_one (dep-failed propagation).
+                    skipped_nodes.add(step_id)
+                    skipped_count += 1
+                else:
+                    # Successful AgentResult.
+                    agent_result: AgentResult = result_or_exc
+                    if agent_result.output is not None:
+                        output_val = (
+                            agent_result.output
+                            if isinstance(agent_result.output, dict)
+                            else {"output": agent_result.output}
+                        )
+                        pending_writes.append((step_id, output_val))
+                    await tracer.write_step(
+                        step_index=step_index,
+                        step_id=step_id,
+                        input_data=self._collect_input_data(step_map[step_id], state),
+                        result=agent_result,
+                        elapsed_seconds=elapsed,
+                    )
+                    succeeded += 1
+                    console.print(
+                        f"[green]OK      [/green] {step_id}  [dim]({elapsed:.3f}s)[/dim]"
+                    )
+                step_index += 1
 
-                await tracer.write_step(
-                    step_index=step_index,
-                    step_id=step_id,
-                    input_data=input_data,
-                    result=result,
-                    elapsed_seconds=elapsed,
-                )
+            # Write all successful outputs after gather (sequential, no race).
+            for step_id, output_val in pending_writes:
+                await state.set(step_id, output_val)
 
-                succeeded += 1
-                console.print(
-                    f"[green]OK      [/green] {step_id}  [dim]({elapsed:.3f}s)[/dim]"
-                )
-
-            except Exception:
-                elapsed = time.perf_counter() - step_start
-                # Inline Rich traceback — shows error type and traceback without locals.
-                console.print_exception(show_locals=False)
-
-                error_result = AgentResult(
-                    output=None,
-                    status="failed",
-                    error=f"Step '{step_id}' raised an exception — see traceback above",
-                )
-                await tracer.write_step(
-                    step_index=step_index,
-                    step_id=step_id,
-                    input_data=input_data,
-                    result=error_result,
-                    elapsed_seconds=elapsed,
-                )
-
-                failed += 1
-                failed_flag = True  # Activate fail-fast for remaining steps.
-                skipped.add(step_id)  # Treat the failed node itself as "done but failed".
-                console.print(
-                    f"[red]FAILED  [/red] {step_id}  [dim]({elapsed:.3f}s)[/dim]"
-                )
+            if layer_has_failure:
+                layer_failed = True
 
         # ── 6. Write run summary ─────────────────────────────────────────────
+        total_steps = sum(len(layer) for layer in layers)
         total_elapsed = time.perf_counter() - run_start
         await tracer.write_summary(
             workflow_name=workflow.name,
-            total_steps=len(execution_order),
+            total_steps=total_steps,
             succeeded=succeeded,
             failed=failed,
             skipped=skipped_count,
@@ -231,7 +333,7 @@ class DAGEngine:
         console.rule("[bold]Run Summary[/bold]")
         console.print(
             f"  Workflow : [cyan]{workflow.name}[/cyan]\n"
-            f"  Steps    : {len(execution_order)} total\n"
+            f"  Steps    : {total_steps} total\n"
             f"  [green]Succeeded[/green]: {succeeded}\n"
             f"  [red]Failed   [/red]: {failed}\n"
             f"  [yellow]Skipped  [/yellow]: {skipped_count}\n"
@@ -244,7 +346,106 @@ class DAGEngine:
             "succeeded": succeeded,
             "failed": failed,
             "skipped": skipped_count,
-            "total_steps": len(execution_order),
+            "total_steps": total_steps,
             "total_elapsed": round(total_elapsed, 4),
             "run_dir": str(run_dir),
         }
+
+    async def _run_layer(
+        self,
+        layer: list[str],
+        step_map: dict[str, StepSchema],
+        state: SharedState,
+        tracer: TraceWriter,
+        workflow_dir: str,
+        sem: asyncio.Semaphore,
+        skipped_nodes: set[str],
+        step_index_start: int,
+    ) -> list[tuple[str, AgentResult | BaseException | None, float]]:
+        """Run all nodes in a single DAG layer concurrently.
+
+        Uses asyncio.gather with return_exceptions=True (wait-all semantics):
+        all nodes complete before any failure is propagated.
+
+        Args:
+            layer:            Sorted list of step ids in this layer.
+            step_map:         Mapping from step id to StepSchema.
+            state:            Shared workflow state.
+            tracer:           Trace writer (not used inside here; writes happen
+                              after gather in run() for ordering guarantees).
+            workflow_dir:     Workflow directory for agent context.
+            sem:              Per-run concurrency semaphore.
+            skipped_nodes:    Set of already-skipped/failed step ids.
+            step_index_start: Global step index offset for this layer.
+
+        Returns:
+            List of (step_id, result_or_exception_or_None, elapsed) tuples,
+            one per layer node, in the same order as ``layer``.
+        """
+        async def _run_one(step_id: str) -> tuple[str, AgentResult | BaseException | None, float]:
+            step = step_map[step_id]
+
+            # Check if any dependency was skipped or failed → skip this node.
+            dep_failed = any(dep in skipped_nodes for dep in step.depends_on)
+            if dep_failed:
+                skip_result = AgentResult(output=None, status="skipped")
+                await tracer.write_step(
+                    step_index=step_index_start + layer.index(step_id),
+                    step_id=step_id,
+                    input_data={},
+                    result=skip_result,
+                    elapsed_seconds=0.0,
+                )
+                console.print(f"[yellow]SKIPPED[/yellow]  {step_id}")
+                return step_id, None, 0.0
+
+            # Check condition field — evaluation reserved for 02-04.
+            if step.condition is not None:
+                _evaluate_condition(step.condition, state)
+
+            # Acquire semaphore before running the agent.
+            async with sem:
+                input_data = self._collect_input_data(step, state)
+                agent_cls = registry.get(step.agent)
+                agent = agent_cls()
+                ctx = AgentContext(
+                    step_id=step_id,
+                    config=step.config,
+                    state=state,
+                    workflow_dir=workflow_dir,
+                )
+                t0 = time.perf_counter()
+                try:
+                    result: AgentResult = await agent.run(ctx)
+                    elapsed = time.perf_counter() - t0
+                    return step_id, result, elapsed
+                except Exception as exc:
+                    elapsed = time.perf_counter() - t0
+                    console.print_exception(show_locals=False)
+                    return step_id, exc, elapsed
+
+        tasks = [_run_one(step_id) for step_id in layer]
+        raw = await asyncio.gather(*tasks, return_exceptions=True)
+        # asyncio.gather with return_exceptions=True should not itself raise.
+        # Each inner _run_one already catches exceptions and returns them as values.
+        # Cast to the expected type for type checkers.
+        return list(raw)  # type: ignore[return-value]
+
+    @staticmethod
+    def _collect_input_data(step: StepSchema, state: SharedState) -> dict[str, Any]:
+        """Collect upstream step outputs as input_data for a step.
+
+        Args:
+            step:  The StepSchema whose depends_on list is consulted.
+            state: The current SharedState.
+
+        Returns:
+            A dict mapping dependency step ids to their summarised outputs
+            (truncated to 200 chars for trace readability).
+        """
+        input_data: dict[str, Any] = {}
+        for dep in step.depends_on:
+            raw = state.get_raw(dep)
+            if raw is not None:
+                input_data[dep] = str(raw)[:200]
+        return input_data
