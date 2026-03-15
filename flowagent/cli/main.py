@@ -186,6 +186,17 @@ def validate(
         raise typer.Exit(code=1)
 
 
+# ── dev command (CLI-04) ──────────────────────────────────────────────────────
+
+@app.command()
+def dev(
+    workflow: str = typer.Argument(..., help="workflow.yaml 文件路径"),
+) -> None:
+    """开发模式：监控 workflow.yaml 变更并实时重新加载（热加载）"""
+    from flowagent.cli.dev import dev_command
+    dev_command(workflow=workflow)
+
+
 # ── entry-point guard ─────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
